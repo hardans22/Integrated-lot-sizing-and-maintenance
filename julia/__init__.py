@@ -21,6 +21,7 @@ def gen_instance(p, t, fp=False, complexity=False, cyclic=False):
         holding_cost = [[rd.randint(5, 10) for _ in T] for _ in P]
         temp = int(p/3)
         #p_A = int(0.15*p)
+        """
         p_B = int(0.25*p)
         p_C = int(0.60*p)
         p_A = p - p_B - p_C
@@ -30,9 +31,11 @@ def gen_instance(p, t, fp=False, complexity=False, cyclic=False):
         demand = np.concatenate((np.array(demand_A), np.array(demand_B), np.array(demand_C)), axis = 0)
         #print(demand)
         demand = demand.tolist()
+        """
+        demand = [[rd.randint(0, 50) if rd.random() >= 0.05 else 0 for _ in T] for _ in P]
+        #mtn_cost = [rd.randint(2000, 5000) for _ in T]
+        mtn_cost = [rd.randint(1000 + 35 * p * t, 5000 + 35 * p * t) for _ in T]
 
-        #demand = [[rd.randint(0, 50) if rd.random() >= 0.05 else 0 for _ in T] for _ in P]
-        mtn_cost = [rd.randint(1000 + 3 * p * t, 5000 + 3 * p * t) for _ in T]
         cmax = p * rd.randint(40, 50)
         if fp:
             file = open(fp, "w+")

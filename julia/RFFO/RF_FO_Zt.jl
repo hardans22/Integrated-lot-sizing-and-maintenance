@@ -1,4 +1,4 @@
-using JuMP, Gurobi, CPLEX, LinearAlgebra
+using JuMP, Gurobi, LinearAlgebra
 include("../Genetic algorithm/functions.jl")
 
 #=
@@ -81,6 +81,7 @@ function buildM(instance_dict,rf_or_fo)
     cmax = instance_dict["cmax"]  #Capacité maximale de la machine
 
     model = Model(optimizer_with_attributes(Gurobi.Optimizer, "Threads" => 1))
+    
     #model = Model(CPLEX.Optimizer)
     #set_optimizer_attribute(model, "CPXPARAM_Threads", 1)
 

@@ -1,4 +1,4 @@
-using JuMP, CPLEX, Gurobi
+using JuMP, Gurobi
 
 function build_model(instance_dict, cst)
     P = instance_dict["P"]

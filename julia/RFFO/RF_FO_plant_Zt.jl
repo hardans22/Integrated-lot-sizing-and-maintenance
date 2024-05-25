@@ -1,4 +1,4 @@
-using JuMP, Gurobi, CPLEX, LinearAlgebra
+using JuMP, Gurobi, LinearAlgebra
 #include("../Genetic algorithm/functions.jl")
 
 #=

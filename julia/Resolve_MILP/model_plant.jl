@@ -1,6 +1,6 @@
-using JuMP, CPLEX, Gurobi
+using JuMP, Gurobi
 
-function model_mip_zkt(instance_dict)
+function model_mip_zkt(instance_dict, nbr_thread, silent)
     P = instance_dict["P"]
     T = instance_dict["T"]
     len_T = instance_dict["t"]
@@ -13,12 +13,8 @@ function model_mip_zkt(instance_dict)
     alpha = instance_dict["alpha"]
     cmax = instance_dict["cmax"]
     
-    model = Model(optimizer_with_attributes(Gurobi.Optimizer, "Threads" => 1))
-    
+    model = Model(optimizer_with_attributes(Gurobi.Optimizer, "Threads" => nbr_thread))
     @variable(model, 0 <= x[i in P, k in T, t in k:len_T])
-    @variable(model, 0 <= c[T])
-
-   
     @variable(model, 0 <= c[T])
 
     @variable(model, 0 <= y[P,T] <= 1, Bin)
@@ -36,11 +32,13 @@ function model_mip_zkt(instance_dict)
     @constraint(model, c6[t in T], sum(z[k,t] for k in 1:t) <= 1)
     
     @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(variable_prod_cost[i,k]*x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t,t] for t in T))
-    set_silent(model)
+    if silent
+        set_silent(model)
+    end 
     set_time_limit_sec(model, 7200.0)
     JuMP.optimize!(model)
     obj = objective_value(model)
-    sx = JuMP.value.(x) 
+    sx = JuMP.value.(x)
     sy = JuMP.value.(y)
     sz = JuMP.value.(z)
     sc = JuMP.value.(c)
@@ -63,7 +61,7 @@ end
 
 
 
-function model_mip_zt(instance_dict, pl = false)
+function model_mip_zt(instance_dict, nbr_thread, silent)
     P = instance_dict["P"]
     T = instance_dict["T"]
     len_T = instance_dict["t"]
@@ -76,7 +74,7 @@ function model_mip_zt(instance_dict, pl = false)
     alpha = instance_dict["alpha"]
     cmax = instance_dict["cmax"]
     
-    model = Model(optimizer_with_attributes(Gurobi.Optimizer))
+    model = Model(optimizer_with_attributes(Gurobi.Optimizer, "Threads" => nbr_thread))
     @variable(model, 0 <= x[i in P, k in T, t in k:len_T])
     @variable(model, 0 <= c[T])
 
@@ -96,7 +94,9 @@ function model_mip_zt(instance_dict, pl = false)
     @constraint(model, c5[t in 2:len_T], c[t] <= alpha*c[t-1] + cmax*z[t])
 
     @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(variable_prod_cost[i,k]*x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t] for t in T))
-    set_silent(model)
+    if silent
+        set_silent(model)
+    end 
     set_time_limit_sec(model, 7200.0)
     JuMP.optimize!(model)
     obj = objective_value(model)
