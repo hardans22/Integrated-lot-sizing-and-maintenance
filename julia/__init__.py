@@ -7,7 +7,7 @@ from numpy import random as rd
 
 def gen_instance(p, t, fp=False, complexity=False, cyclic=False):
     if os.path.isfile(fp):
-        T, P, alpha, gamma, beta, set_up_cost,variable_prod_cost, holding_cost, demand, mtn_cost, cmax = read_instance(fp)
+        T, P, alpha, set_up_cost,variable_prod_cost, holding_cost, demand, mtn_cost, cmax = read_instance(fp)
 
     else:
         T = range(t)
@@ -42,8 +42,6 @@ def gen_instance(p, t, fp=False, complexity=False, cyclic=False):
             file.write('Set of periods in the planning horizon T: \n' + str(t) + '\n' +
                      'Set of products P: \n' + str(p) + '\n' +
                      'Capacity reduction coefficient alpha: \n' + str(alpha) + '\n' +
-                     'Relative decrease of capacity per set up gamma: \n' + str(gamma) + '\n' +
-                     'Capacity reduction coefficient due to product types beta: \n' + str(beta) + '\n' +
                      'Fixed production cost of each product in each period f: \n' +
                        json.dumps(set_up_cost) + '\n' +
                      'Variable production cost per unit of each product in each period p: \n' +
@@ -58,7 +56,7 @@ def gen_instance(p, t, fp=False, complexity=False, cyclic=False):
             print(file.read())
             file.close()
 
-    return {'T': T, 'P': P, 'alpha': alpha, 'gamma': gamma, 'beta': beta, 'set_up_cost': set_up_cost, 'variable_prod_cost': variable_prod_cost, 
+    return {'T': T, 'P': P, 'alpha': alpha, 'set_up_cost': set_up_cost, 'variable_prod_cost': variable_prod_cost, 
             'holding_cost': holding_cost, 'demand': demand , 'mtn_cost': mtn_cost, 'cmax': cmax, 'complexity': complexity, 'cyclic': cyclic}
 
 def read_instance(fp):
@@ -87,15 +85,13 @@ def read_instance(fp):
     t = int(data[1])
     p = int(data[3])
     alpha = float(data[5])
-    gamma = float(data[7])
-    beta = json.loads(data[9])
+    
+    matf = json.loads(data[7])
+    matp = json.loads(data[9])
+    math = json.loads(data[11])
+    matd = json.loads(data[13])
 
-    matf = json.loads(data[11])
-    matp = json.loads(data[13])
-    math = json.loads(data[15])
-    matd = json.loads(data[17])
-
-    m = json.loads(data[-3])
+    m = json.loads(data[15])
     cmax = int(data[-1])
 
-    return range(t), range(p), alpha, gamma, beta, matf, matp, math, matd, m, cmax
+    return range(t), range(p), alpha, matf, matp, math, matd, m, cmax

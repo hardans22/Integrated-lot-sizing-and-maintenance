@@ -121,11 +121,13 @@ function buildM(instance_dict,rf_or_fo)
    
     #objective
     obj = sum(set_up_cost .* y + variable_prod_cost .*x + holding_cost .*I) + dot(mtn_cost, z) 
+    obj = sum(set_up_cost .* y + holding_cost .*I) + dot(mtn_cost, z) 
+
     coef = sum(mtn_cost)/(len_T)
     obj += sum(coef*u[t] for t in T)
 
     @objective(model, Min, obj)
-    set_time_limit_sec(model, 7200.0)
+    set_time_limit_sec(model, 360.0)
     
     return model
 end
@@ -173,7 +175,7 @@ function solve_model(model, w_fix, w_mip, sy, sz, rf_or_fo)
         end 
     end
     
-    set_silent(model)
+    #set_silent(model)
     JuMP.optimize!(model)
     
     obj = objective_value(model)
@@ -195,7 +197,7 @@ function solve_model(model, w_fix, w_mip, sy, sz, rf_or_fo)
 end
 
 
-function RelaxAndFix(mdl, rfSize, step, instance_dict)
+function RelaxAndFix(mdl, rfSize, step, instance_dict, time_limit)
     #=
         PARCOURS EN COLONNE PAR BLOC
         mdl = modèle crée 
@@ -235,8 +237,8 @@ function RelaxAndFix(mdl, rfSize, step, instance_dict)
     while true
         #println("YYYYYYYYYYYYYYYYYYEEEEEEEEEEEEEEEEEESSSSSSSSSSSSSSS")
         iter+=1
-        #=
-        println("\t\t-------------------Itération ", iter, "--------------------")
+        
+        #=println("\t\t-------------------Itération ", iter, "--------------------")
         println("window : ",length(window))
         println("w_fix : ", length(w_fix))
         #println("w_mip : ", w_mip)
@@ -265,7 +267,9 @@ function RelaxAndFix(mdl, rfSize, step, instance_dict)
         sI = result["sI"]
         su = result["su"]
         #println("Objectif : ", obj)
-        if all(isinteger, sy) && all(isinteger, sz)
+        timeElapsed = time() - begin_time
+        
+        if (all(isinteger, sy) && all(isinteger, sz)) || timeElapsed >= time_limit
             return Dict("obj" => obj, "sx" => sx, "sI" => sI, "sy" => sy, "sz" => sz, "sc" => sc, "su" => su)
         end
     end
@@ -458,7 +462,7 @@ function RelaxAndFix_1(mdl, rfSize, step, instance_dict)
 end
 
 
-function FixAndOptimize(mdl, sol_y, sol_z, foSize, step, instance_dict)
+function FixAndOptimize(mdl, sol_y, sol_z, foSize, step, instance_dict, time_limit)
     #=
         PARCOURS EN COLONNE PAR BLOC
         mdl = modèle crée 
@@ -521,8 +525,9 @@ function FixAndOptimize(mdl, sol_y, sol_z, foSize, step, instance_dict)
         sI = result["sI"]
         su = result["su"]
         #println("\tObjectif : ", obj)
-
-        if curseur == t
+        timeElapsed = time() - begin_time
+        
+        if curseur == t || timeElapsed >= time_limit
             break
         end 
     end

@@ -121,7 +121,9 @@ function buildM(instance_dict,rf_or_fo)
     #obj += sum(coef*u[t] for t in T)
 
     @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(variable_prod_cost[i,k]*x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t,t] for t in T) + sum(coef*u[t] for t in T))
-    set_time_limit_sec(model, 7200.0)
+    @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t,t] for t in T) + sum(coef*u[t] for t in T))
+    
+    set_time_limit_sec(model, 180.0)
     
     return model
 end
@@ -196,7 +198,7 @@ function solve_model(model, y_fix, y_mip, z_fix, z_mip, sy, sz, rf_or_fo)
 end
 
 
-function RelaxAndFix(mdl, rfSize, step, instance_dict)
+function RelaxAndFix(mdl, rfSize, step, instance_dict, time_limit)
     #=
         PARCOURS EN COLONNE PAR BLOC
         mdl = modèle crée 
@@ -282,7 +284,9 @@ function RelaxAndFix(mdl, rfSize, step, instance_dict)
         sx = result["sx"]
         su = result["su"]
         #println("Objectif : ", obj)
-        if all(isinteger, sy) && all(isinteger, sz)
+        timeElapsed = time() - begin_time
+
+        if (all(isinteger, sy) && all(isinteger, sz)) || timeElapsed >= time_limit
             return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "su" => su)
         end
     end
@@ -385,7 +389,7 @@ end
 
 
 
-function FixAndOptimize(mdl, sol_y, sol_z, foSize, step, instance_dict)
+function FixAndOptimize(mdl, sol_y, sol_z, foSize, step, instance_dict, time_limit)
     begin_time = time()
     len_T = instance_dict["t"]
     T = instance_dict["T"]
@@ -454,8 +458,9 @@ function FixAndOptimize(mdl, sol_y, sol_z, foSize, step, instance_dict)
         sx = result["sx"]
         su = result["su"]
         #println("\tObjectif : ", obj)
-
-        if curseur == len_T
+        timeElapsed = time() - begin_time
+        
+        if curseur == len_T || timeElapsed >= time_limit
             break
         end 
     end

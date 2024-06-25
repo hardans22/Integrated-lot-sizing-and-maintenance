@@ -31,7 +31,7 @@ function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
     best_sol_list, objectives, snd_objectives, trd_objectives = [], [], [], []
 
     stop = 50
-    len_clonage = round(Int, len_pop*0.2)
+    len_clonage = round(Int, len_pop/2s)
     nbr_crossover = round(Int, (len_pop*0.4)/4)
     nbr_mutation = round(Int, len_pop*0.4)
     compt = 0
@@ -45,7 +45,7 @@ function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
         #println("--------------------------Itération ", iter, " --------------------------")
         new_pop = []
         #println("c_prime = ", c_prime)
-        new_pop = current_pop[1:len_clonage] 
+        new_pop = current_pop[1:lefn_clonage] 
         
         #println("CROSSOVER")
 
