@@ -4,8 +4,8 @@ using PyCall, Statistics, DataFrames, XLSX, JSON
 pushfirst!(PyVector(pyimport("sys")."path"), "../")
 init  = pyimport("__init__")
 
-option_instance = "ABC"
-alpha = 0.8
+option_instance = ""
+alpha = 0.7
 ChangeOutputFiles = true
 cost_config = "config2"
 
@@ -140,13 +140,13 @@ for model_type in list_model_type
 
 
     all_size = Dict("5_5" => 3, "20_5" => 3, "50_5" => 3, "100_5" => 3, "5_10" =>6, "20_10" => 6, "50_10" => 5, "100_10" => 5,
-                    "5_25" => 12, "20_25" => 12, "50_25" => 12, "100_25" => 12
+                    "5_25" => 12, "20_25" => 12, "50_25" => 8, "100_25" => 12
     )
             
     all_step = Dict("5_5" => 1, "20_5" => 1, "50_5" => 1, "100_5" => 1, "5_10" => 1, "20_10" => 2, "50_10" => 1, "100_10" => 2,
-                    "5_25" => 2, "20_25" => 2, "50_25" => 4, "100_25" => 2)
+                    "5_25" => 2, "20_25" => 2, "50_25" => 2, "100_25" => 2)
 
-    list_p = [50] 
+    list_p = [5, 20, 50, 100] 
     list_t = [25]
     group_instances = []
     means_rf_obj = []
@@ -178,6 +178,7 @@ for model_type in list_model_type
             println("t = ", t)
         
             instance = string(p)*"_"*string(t)
+            
             milp_obj = all_milp_obj[instance]
             push!(group_instances, instance)
 
@@ -274,28 +275,28 @@ for model_type in list_model_type
                 end 
                 begin_time = time()
                 fo_timeElapsed = 0
-                fo_gap = 0.5
-                while fo_timeElapsed < time_limit || fo_gap >= 0.5
-                    result_fo = FixAndOptimize(fomodel, sy, sz, foSize, foStep, instance_dict, time_limit)
-                    fo_timeElapsed += round(time() - begin_time, digits = 4)
-                    sx = result_fo["sx"]
-                    sy = result_fo["sy"]
-                    su = result_fo["su"]
-                    sz = result_fo["sz"]
-                    sc = result_fo["sc"]
-                    if model_type == "INITIAL_Zt" || model_type == "INITIAL_Zkt"
-                        sI = result_rf["sI"]
-                    end
-                    fo_obj = round(result_fo["obj"], digits  = 2)
-                    #=
-                    println("Objectif = ", fo_obj)
-                    write(file, "\nObjectif = "*string(fo_obj))
-                    println("Feasibility of solution : ", verify_solution(sx, sI, sy, sz, sc, instance_dict))
-                    write(file, "\nFeasibility of solution : "*string(verify_solution(sx, sI, sy, sz, sc, instance_dict)))
-                    =#
-                    fo_gap = round((fo_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
-
+                #fo_gap = 0.5
+                #while fo_timeElapsed < time_limit || fo_gap >= 0.5
+                result_fo = FixAndOptimize(fomodel, sy, sz, foSize, foStep, instance_dict, time_limit)
+                fo_timeElapsed += round(time() - begin_time, digits = 4)
+                sx = result_fo["sx"]
+                sy = result_fo["sy"]
+                su = result_fo["su"]
+                sz = result_fo["sz"]
+                sc = result_fo["sc"]
+                if model_type == "INITIAL_Zt" || model_type == "INITIAL_Zkt"
+                    sI = result_rf["sI"]
                 end
+                fo_obj = round(result_fo["obj"], digits  = 2)
+                #=
+                println("Objectif = ", fo_obj)
+                write(file, "\nObjectif = "*string(fo_obj))
+                println("Feasibility of solution : ", verify_solution(sx, sI, sy, sz, sc, instance_dict))
+                write(file, "\nFeasibility of solution : "*string(verify_solution(sx, sI, sy, sz, sc, instance_dict)))
+                =#
+                fo_gap = round((fo_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
+
+                #end
                 rf_gap = round((rf_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
                 push!(foObjectifs, fo_obj)
                 push!(fo_times, fo_timeElapsed)

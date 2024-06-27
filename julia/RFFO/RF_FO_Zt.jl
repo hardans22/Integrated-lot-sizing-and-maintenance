@@ -175,7 +175,7 @@ function solve_model(model, w_fix, w_mip, sy, sz, rf_or_fo)
         end 
     end
     
-    #set_silent(model)
+    set_silent(model)
     JuMP.optimize!(model)
     
     obj = objective_value(model)
