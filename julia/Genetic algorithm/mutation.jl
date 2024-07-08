@@ -1,6 +1,6 @@
 include("./functions.jl")
 
-function mutation(sol_parent,instance_dict)
+function mutation(parent_z, parent_y, instance_dict)
     #=
     Cette fonction est permet d'appliquer 
     un opérateur de mutation à l'individu 
@@ -18,9 +18,6 @@ function mutation(sol_parent,instance_dict)
     
     mtn_cost = instance_dict["mtn_cost"] #Coût de maintenance (liste) pour chaque période
     
-    parent_z = copy(sol_parent.z)
-    parent_y = copy(sol_parent.y)
-
     #Les indices gènes de z égales à 1 et 0 sont stockés resp dans z_ones et z_zeros
     #La première période n'est pas considérée
     z_ones, z_zeros = [], []
@@ -35,8 +32,8 @@ function mutation(sol_parent,instance_dict)
     shuffle!(z_zeros) # Mélange des positions des indices aléatoirement
 
 
-    fils_z = copy(sol_parent.z)
-    fils_y = copy(sol_parent.y)
+    fils_z = copy(parent_z)
+    fils_y = copy(parent_y)
 
     rd = rand() # Tirage aléatoire suivant la loi normal
 
@@ -111,11 +108,11 @@ function mutation(sol_parent,instance_dict)
     if  2/3 < rd <= 1
         #println("------------------INVERSER LA VALEUR D'UN GÈNE-----------------")
         #=Dans ce cas, on inverse la valeur d'un gène =#
-        fils_z = copy(sol_parent.z)
+        fils_z = copy(parent_z)
         ind = rand(2:t)
         fils_z[ind] = 1 - fils_z[ind]
         
-        fils_y = copy(sol_parent.y)
+        fils_y = copy(parent_y)
         item = rand(2:p)
         ind = rand(2:t)
         fils_y[item, ind] = 1 - fils_y[item, ind]

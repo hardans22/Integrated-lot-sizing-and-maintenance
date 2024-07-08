@@ -49,12 +49,8 @@ function crossover(sol_parent1, sol_parent2, instance_dict)
         fils2_y[item,:] = vcat(parent2_y[item,1:ind_1], parent1_y[item,ind_1+1:ind_2], parent2_y[item,ind_2+1:t])
     end
     
-    if fils1_z == fils2_z
-        list_fils_z = [fils1_z]
-    else
-        list_fils_z = [fils1_z, fils2_z]
-    end
-     
+    
+    list_fils_z = [fils1_z, fils2_z] 
     list_fils_y = [fils1_y, fils2_y]
 
     return list_fils_z, list_fils_y

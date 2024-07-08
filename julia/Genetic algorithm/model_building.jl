@@ -9,7 +9,7 @@ function build_model(instance_dict, cst)
     variable_prod_cost = instance_dict["variable_prod_cost"]
     holding_cost = instance_dict["holding_cost"]
     mtn_cost = instance_dict["mtn_cost"]
-    model = Model(CPLEX.Optimizer)
+    model = Model(Gurobi.Optimizer)
     cmax = instance_dict["cmax"]
     #=
     c_prime = 0
@@ -38,7 +38,8 @@ function build_model(instance_dict, cst)
     @constraint(model, c6, z >= alpha*(sum(u[t] for t in T)) + beta*z_prime)
     =#
 
-    obj = sum(variable_prod_cost[i,t]*x[i,t] + holding_cost[i,t]*I[i,t] for i in P, t in T)
+    #obj = sum(variable_prod_cost[i,t]*x[i,t] + holding_cost[i,t]*I[i,t] for i in P, t in T)
+    obj = sum(holding_cost[i,t]*I[i,t] for i in P, t in T)
 
     #=
     cst = maximum(mtn_cost)/(len_T^2)

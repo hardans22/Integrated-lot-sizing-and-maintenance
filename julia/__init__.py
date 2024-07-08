@@ -25,8 +25,8 @@ def gen_instance(p, t, fp=False, complexity=False, cyclic=False):
         p_B = int(0.25*p)
         p_C = int(0.60*p)
         p_A = p - p_B - p_C
-        demand_A = [[rd.randint(0, 50) if rd.random() >= 0.05 else 0 for _ in T] for _ in range(p_A)]
-        demand_B = [[rd.randint(0, 30) if rd.random() >= 0.05 else 0 for _ in T] for _ in range(p_B)]
+        demand_A = [[rd.randint(30, 50) if rd.random() >= 0.05 else 0 for _ in T] for _ in range(p_A)]
+        demand_B = [[rd.randint(10, 30) if rd.random() >= 0.05 else 0 for _ in T] for _ in range(p_B)]
         demand_C = [[rd.randint(0, 10) if rd.random() >= 0.05 else 0 for _ in T] for _ in range(p_C)]
         demand = np.concatenate((np.array(demand_A), np.array(demand_B), np.array(demand_C)), axis = 0)
         #print(demand)

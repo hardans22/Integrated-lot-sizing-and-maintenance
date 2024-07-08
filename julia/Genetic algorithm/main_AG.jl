@@ -1,50 +1,70 @@
 using JuMP, Random, PyCall, Profile, Plots
 
 include("./genetic_algorithm.jl")
-include("RelaxAndFix _ FixAndOptimize2.jl")
 
-pushfirst!(PyVector(pyimport("sys")."path"), "")
+pushfirst!(PyVector(pyimport("sys")."path"), "../")
 init  = pyimport("__init__")
 
+option_instance = ""
+alpha = 0.7
+ChangeOutputFiles = false
+cost_config = "config2"
 
-p = 25
-t = 15
+p = 100
+t = 25
 println("p = ", p)
 println("t = ", t)
 
 version = 1
 println("\nEssai pour compilation\n")
-file_p = "instances/instances_alpha0.8/rd_instance" * string(p) * "_" * string(t) * "_" * string(version) *".txt";
+if option_instance == "ABC"
+	file_p = "../instances/instances_config_1_ABC/rd_instance_" * string(p) * "_" * string(t) * "_" * string(version) *".txt";
+else
+	file_p = "../instances/instances_config_1/rd_instance_" * string(p) * "_" * string(t) * "_" * string(version) *".txt";
+end    
 instance = init.gen_instance(p,t, fp=file_p); 
 instance["P"] = 1:p;
 instance["T"] = 1:t;
 instance["t"] = t
 instance["p"] = p 
-@time result2 =  genetic_algorithm(instance, 10, 20)   
+@time result2 =  genetic_algorithm(instance, 20, 20, 0.1)
+  
 
 for version in 1:1
 	println("\n------------------------------INSTANCE ", version, "----------------------------\n")
-	file_path = "instances/instances_alpha0.8/rd_instance" * string(p) * "_" * string(t) * "_" * string(version) *".txt";
+	if option_instance == "ABC"
+		file_path = "../instances/instances_config_1_ABC/rd_instance_" * string(p) * "_" * string(t) * "_" * string(version) *".txt";
+	else
+		file_path = "../instances/instances_config_1/rd_instance_" * string(p) * "_" * string(t) * "_" * string(version) *".txt";
+	end    
 	instance_dict = init.gen_instance(p,t, fp=file_path); 
 	instance_dict["P"] = 1:p;
 	instance_dict["T"] = 1:t;
 	instance_dict["t"] = t
 	instance_dict["p"] = p 
-	alpha = instance_dict["alpha"]
+	instance_dict["alpha"] = alpha
 	cmax = instance_dict["cmax"]
 	mtn_cost = instance_dict["mtn_cost"]
+	if cost_config == "config2"
+		temp = instance_dict["mtn_cost"]
+		instance_dict["mtn_cost"] = [temp[l]*p for l in 1:t]
+	end
 	set_up_cost = instance_dict["set_up_cost"]
+
+
+
 
 
 	println("ALGORITHME GÉNÉTIQUE")
 
-	len_pop = 30
-	nbr_iteration = 200
+	len_pop = 20
+	nbr_iteration = 2000
+	mut_prob = 0.1
 	println("len_pop = ", len_pop)
 	println("Nbr_iteration = ", nbr_iteration)
 	for i in 1:1
 		println("---------RUN ", i, "----------")
-		@time result =  genetic_algorithm(instance_dict, len_pop,nbr_iteration)   
+		@time result =  genetic_algorithm(instance_dict, len_pop,nbr_iteration, mut_prob)   
 
 		objectives = result["objectives"]
 		best_sol = result["best_sol"]

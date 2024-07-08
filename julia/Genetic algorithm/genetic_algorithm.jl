@@ -7,7 +7,7 @@ include("./functions.jl")
 include("restart.jl")
 
 
-function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
+function genetic_algorithm(instance_dict,len_pop, nbr_iteration, mut_prob)
     begin_time = time()
     P = instance_dict["P"] 
     T = instance_dict["T"]
@@ -16,7 +16,8 @@ function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
     alpha = instance_dict["alpha"]
     cmax = instance_dict["cmax"]
     mtn_cost = instance_dict["mtn_cost"]
-    cst = instance_dict["cst"]
+    set_up_cost = instance_dict["set_up_cost"]
+    cst = maximum(mtn_cost)/p
     #println("--------------------------Itération 0 --------------------------")
     
     #Population initiale 
@@ -31,8 +32,8 @@ function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
     best_sol_list, objectives, snd_objectives, trd_objectives = [], [], [], []
 
     stop = 50
-    len_clonage = round(Int, len_pop/2s)
-    nbr_crossover = round(Int, (len_pop*0.4)/4)
+    len_clonage = round(Int, len_pop/2)
+    nbr_crossover = round(Int, (len_pop/4))
     nbr_mutation = round(Int, len_pop*0.4)
     compt = 0
 
@@ -45,19 +46,26 @@ function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
         #println("--------------------------Itération ", iter, " --------------------------")
         new_pop = []
         #println("c_prime = ", c_prime)
-        new_pop = current_pop[1:lefn_clonage] 
-        
+        new_pop = current_pop[1:len_clonage] 
+    
         #println("CROSSOVER")
-
+        len_pop1 = length(current_pop)
         for i in 1:nbr_crossover
             #println("Crossover : ", i)
-            ind = randperm(len_clonage)[1:2]
+            ind = randperm(len_pop1)[1:2]
             shuffle!(ind)
-            sol1 = new_pop[ind[1]]
-            sol2 = new_pop[ind[2]]
+            sol1 = current_pop[ind[1]]
+            sol2 = current_pop[ind[2]]
             
             if !sol_equal(sol1,sol2)
                 list_fils_z, list_fils_y = crossover(sol1, sol2, instance_dict)
+                if rand() < mut_prob
+                    indz = rand(1:2)
+                    indy = rand(1:2)
+                    fils_z, fils_y = mutation(list_fils_z[indz], list_fils_y[indy], instance_dict)
+                    list_fils_z[indz] = fils_z 
+                    list_fils_y[indy] = fils_y
+                end 
                 for fils_z in list_fils_z
                     fils_c = construct_capacities(fils_z, t, alpha, cmax)  
                     for fils_y in list_fils_y
@@ -70,7 +78,7 @@ function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
                 end
             end
         end
-    
+        #=
         #println("MUTATION")
         indices = randperm(len_clonage)
         for i in 1: nbr_mutation
@@ -87,6 +95,7 @@ function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
                 end
             end
         end
+        =#
 
 
         #Mise à jour et trie de la population
@@ -110,6 +119,7 @@ function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
         push!(trd_objectives, current_pop[3].obj)
 
         #Restart
+        #=
         if compt == stop
             #println("COMPT = ", compt)
             #println("RESTART")
@@ -120,10 +130,10 @@ function genetic_algorithm(instance_dict,len_pop, nbr_iteration)
     
             compt = 0
         end
-        
+        =#
         #println()
         #println("cbest_sol = ", cbest_sol.obj)
-        #println("best_sol = ", best_sol.obj)
+        println("best_sol = ", best_sol.obj)
         #println("mtn = ", sum(best_sol.z))
 
 
