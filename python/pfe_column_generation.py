@@ -45,7 +45,8 @@ def create_column_generation_model(instance_dict : dict, verbose = False):
     ct4 = master.add_constraint(z[0] == 1)
 
     #Fonction objectif
-    cost = sum(set_up_cost[i,t]*y[i,t] + variable_prod_cost[i,t]*x[i,t] + holding_cost[i,t]*I[i,t] for i in P for t in T)
+    #cost = sum(set_up_cost[i,t]*y[i,t] + variable_prod_cost[i,t]*x[i,t] + holding_cost[i,t]*I[i,t] for i in P for t in T)
+    cost = sum(set_up_cost[i,t]*y[i,t] + holding_cost[i,t]*I[i,t] for i in P for t in T)
 
     master.obj = cost
     master.minimize(master.obj)

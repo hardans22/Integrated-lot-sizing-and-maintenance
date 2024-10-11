@@ -1,12 +1,20 @@
-using Gurobi
-using Libdl
+using Pkg
+Pkg.add("JSON")
 
-# Si Gurobi est installé dans un chemin non standard, spécifiez le chemin ici
-const ENV["GUROBI_HOME"] = "/opt/gurobi1001/linux64"
-const ENV["GRB_LICENSE_FILE"] = "/opt/gurobi1001/linux64/gurobi.lic"
+using JSON
 
-# Construire le chemin des bibliothèques
-const GUROBI_LIB_PATH = joinpath(ENV["GUROBI_HOME"], "lib")
+# Créer plusieurs dictionnaires avec des commentaires
+dict1 = Dict("nom" => "Alice", "âge" => 30, "ville" => "Paris", "comment" => "Premier utilisateur")
+dict2 = Dict("nom" => "Bob", "âge" => 25, "ville" => "Lyon", "comment" => "Deuxième utilisateur")
+dict3 = Dict("nom" => "Charlie", "âge" => 35, "ville" => "Marseille", "comment" => "Troisième utilisateur")
 
-# Ajouter le chemin de la bibliothèque Gurobi à l'environnement Julia
-push!(Libdl.DL_LOAD_PATH, GUROBI_LIB_PATH)
+# Les mettre dans une liste (array) de dictionnaires
+dicts = [dict1, dict2, dict3]
+
+# Convertir en JSON
+json_string = JSON.json(dicts)
+
+# Sauvegarder dans un fichier
+open("dictionnaires_avec_commentaires.json", "w") do file
+    write(file, json_string)
+end

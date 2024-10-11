@@ -34,6 +34,8 @@ def initial_model_bis(instance_dict, pl):
         y = {(i,t):model.binary_var(name=f'y_{i}_{t}') for i in P for t in T}
         # z  - z_t = 1 if maintenance is performed during period t
         z = {(k,t):model.binary_var(name=f'z_{k}_{t}') for k in T for t in range(k, len(T))}
+        cts4 = model.add_constraint(z[0,0] == 1)
+
 
 
     # Add constraints 
@@ -46,7 +48,6 @@ def initial_model_bis(instance_dict, pl):
 
     cts3 = model.add_constraints(model.sum(x[i,t] for i in P) <= c[t] for t in T)
 
-    cts4 = model.add_constraint(z[0,0] == 1)
     
     cts5 = model.add_constraints(c[t] == cmax * (model.sum(alpha**(t-k)* z[k,t] for k in range(t+1))) for t in T)
 
@@ -63,7 +64,9 @@ def initial_model_bis(instance_dict, pl):
     
     
     #Fonction objectif
-    cost1 = sum(set_up_cost[i,t]*y[i,t] + variable_prod_cost[i,t]*x[i,t] + holding_cost[i,t]*I[i,t] for i in P for t in T)
+    #cost1 = sum(set_up_cost[i,t]*y[i,t] + variable_prod_cost[i,t]*x[i,t] + holding_cost[i,t]*I[i,t] for i in P for t in T)
+    cost1 = sum(set_up_cost[i,t]*y[i,t] + holding_cost[i,t]*I[i,t] for i in P for t in T)
+    
     cost2 = sum(mtn_cost[t]*z[t,t] for t in T)
 
     model.obj = cost1 + cost2

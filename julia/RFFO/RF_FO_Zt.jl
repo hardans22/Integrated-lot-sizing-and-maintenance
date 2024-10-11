@@ -61,7 +61,7 @@ function order_variable(sol_window, instance_dict)
     return sol_window
 end 
 
-function buildM(instance_dict,rf_or_fo)
+function buildM(instance_dict, rf_or_fo, milp_limit)
     #=
         Construction d'un modèle qui est 
         réutilisé dans la suite. Il existe 
@@ -127,7 +127,7 @@ function buildM(instance_dict,rf_or_fo)
     obj += sum(coef*u[t] for t in T)
 
     @objective(model, Min, obj)
-    set_time_limit_sec(model, 360.0)
+    set_time_limit_sec(model, milp_limit)
     
     return model
 end
@@ -237,8 +237,8 @@ function RelaxAndFix(mdl, rfSize, step, instance_dict, time_limit)
     while true
         #println("YYYYYYYYYYYYYYYYYYEEEEEEEEEEEEEEEEEESSSSSSSSSSSSSSS")
         iter+=1
-        
-        #=println("\t\t-------------------Itération ", iter, "--------------------")
+        #=
+        println("\t\t-------------------Itération ", iter, "--------------------")
         println("window : ",length(window))
         println("w_fix : ", length(w_fix))
         #println("w_mip : ", w_mip)

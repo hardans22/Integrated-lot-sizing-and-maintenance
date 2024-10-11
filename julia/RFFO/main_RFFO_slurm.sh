@@ -1,10 +1,10 @@
 #!/bin/bash
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=30G
+#SBATCH --mem=10G
 #SBATCH --time=48:00:00
 ####SBATCH --output=/dev/null
-##SBATCH --partition=optimum
-#SBATCH --nodelist=optimum[02]
+#SBATCH --partition=optimumlong
+##SBATCH --nodelist=optimum[02]
 
 
 module load julia

@@ -61,7 +61,7 @@ function order_variable(sol_window, instance_dict)
     return sol_window
 end 
 
-function buildM(instance_dict,rf_or_fo)
+function buildM(instance_dict, rf_or_fo, milp_limit)
     #=
         Construction d'un modèle qui est 
         réutilisé dans la suite. Il existe 
@@ -124,7 +124,7 @@ function buildM(instance_dict,rf_or_fo)
     @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(variable_prod_cost[i,k]*x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t] for t in T) + sum(coef*u[t] for t in T))
     @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T)  + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t] for t in T) + sum(coef*u[t] for t in T))
 
-    set_time_limit_sec(model, 180.0)
+    set_time_limit_sec(model, milp_limit)
     
     return model
 end
