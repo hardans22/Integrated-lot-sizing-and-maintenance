@@ -31,7 +31,7 @@ def gen_instance(p, t, fp=False):
         demand = demand.tolist()
       
         #demand = [[rd.randint(0, 50) if rd.random() >= 0.05 else 0 for _ in T] for _ in P]
-        #mtn_cost = [rd.randint(2000, 5000) for _ in T]
+  
         mtn_cost = [rd.randint(500, 1000) for _ in T]
 
         cmax = p * rd.randint(40, 50)

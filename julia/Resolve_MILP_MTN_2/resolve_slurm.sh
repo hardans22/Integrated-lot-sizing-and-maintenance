@@ -9,5 +9,5 @@
 
 module load julia
 module load gurobi
-/usr/bin/time -v julia  /home/danhar/Documents/julia/Resolve_MILP/resolve_milp.jl
+/usr/bin/time -v julia  /home/danhar/Documents/julia/Resolve_MILP_MTN_2/resolve_milp.jl
 

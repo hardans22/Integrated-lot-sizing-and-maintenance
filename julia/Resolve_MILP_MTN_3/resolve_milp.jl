@@ -7,6 +7,7 @@ init  = pyimport("__init__")
 option_instance = ""
 nbr_thread = 1
 alpha = 0.8
+beta = 0.05
 silent = true
 cost_config = "config2"
 ChangeOutputFiles = true
@@ -14,9 +15,9 @@ ChangeOutputFiles = true
 #list_model_type = ["INITIAL_Zt", "PLANT_Zt"]
 #list_model_type = ["INITIAL_Zkt", "PLANT_Zkt"]
 #list_model_type = ["INITIAL_Zt"]
-#list_model_type = ["INITIAL_Zkt"]
-list_model_type = ["PLANT_Zt"]
-#list_model_type = ["PLANT_Zkt"]
+#lit_model_type = ["INITIAL_Zkt"]
+#list_model_type = ["PLANT_Zt"]
+list_model_type = ["PLANT_Zkt"]
 
 for model_type in list_model_type
 
@@ -72,7 +73,7 @@ for model_type in list_model_type
 
 
     list_p = [5]
-    list_t = [10]
+    list_t = [5, 10]
     group_instances = []
     means_obj = []
     means_gap = []
@@ -151,9 +152,9 @@ for model_type in list_model_type
                 mtn_cost = instance_dict["mtn_cost"]
 
                 if model_type == "INITIAL_Zt" ||  model_type == "PLANT_Zt"  
-                    result = model_mip_zt(instance_dict, nbr_thread, silent)
+                    result = model_mip_zt(instance_dict, nbr_thread, silent, beta)
                 elseif model_type == "INITIAL_Zkt" ||  model_type == "PLANT_Zkt"  
-                    result = model_mip_zkt(instance_dict, nbr_thread, silent)
+                    result = model_mip_zkt(instance_dict, nbr_thread, silent, beta)
                 end
 
                 x = result["x"]

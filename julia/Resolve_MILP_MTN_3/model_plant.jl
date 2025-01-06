@@ -1,6 +1,6 @@
 using JuMP, Gurobi
 
-function model_mip_zkt(instance_dict, nbr_thread, silent)
+function model_mip_zkt(instance_dict, nbr_thread, silent, beta)
     P = instance_dict["P"]
     T = instance_dict["T"]
     len_T = instance_dict["t"]
@@ -20,6 +20,8 @@ function model_mip_zkt(instance_dict, nbr_thread, silent)
     @variable(model, 0 <= y[P,T] <= 1, Bin)
     @variable(model, 0 <= z[k in T, t in k:len_T] <=1, Bin)
     @variable(model, 0 <= Y[T] <=1, Bin)
+    @variable(model, 0 <= w[k in T, t in k:len_T, l in k:len_T] <=1, Bin)
+
 
     
     @constraint(model, c1[i in P, t in T], sum(x[i,k,t] for k in 1:t) == demand[i,t])
@@ -35,10 +37,18 @@ function model_mip_zkt(instance_dict, nbr_thread, silent)
     
     @constraint(model, c4[k in T, t in k+1:len_T], z[k,t] <= z[k,k])
     @constraint(model, c7[t in T], sum(z[k,t] for k in 1:t) <= 1)
-    @constraint(model, c8[t in 1:len_T-1], c[t+1] <= cmax*(sum(alpha^(t+1-k)*z[k,t+1] for k in 1:t+1)) + cmax*(1-Y[t]))
+
+    @constraint(model, c8[t in 1:len_T-1], c[t+1] <= c[t] - beta*cmax + cmax*z[t+1,t+1] + cmax*(1-Y[t]))
+    @constraint(model, c10[t in 1:len_T-1], c[t+1] <= c[t] + cmax*z[t+1,t+1] + cmax*Y[t])
+    #=
+    @constraint(model, c8[t in 1:len_T-1], c[t+1] <= cmax - sum((t+1-k)*beta*z[k,t+1] for k in 1:t+1))
+    @constraint(model, c10[t in 1:len_T-1], c[t+1] <= cmax - sum((t+1-k)*beta*z[k,t+1] for k in 1:t+1) + sum(w[k,t,l]*beta for k in 1:t, l in k:t) )
+    @constraint(model, c11[k in T, t in k:len_T, l in k:len_T], w[k,t,l] <= Y[l])
+    @constraint(model, c12[k in T, t in k:len_T, l in k:len_T], w[k,t,l] <= z[k,t])
+    @constraint(model, c13[k in T, t in k:len_T, l in k:len_T], w[k,t,l] >= z[k,t] + Y[l]-1)
+    =#
     @constraint(model, c9[t in T], c[t] <= cmax)
     
-    @constraint(model, c10[t in 1:len_T-1], c[t+1] <= cmax*(sum(alpha^(t-k)*z[k,t] for k in 1:t)) + cmax*z[t+1,t+1] + cmax*Y[t])
     
     #@objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(variable_prod_cost[i,k]*x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t,t] for t in T))
     @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t,t] for t in T))
@@ -73,17 +83,15 @@ end
 
 
 
-function model_mip_zt(instance_dict, nbr_thread, silent)
+function model_mip_zt(instance_dict, nbr_thread, silent, beta)
     P = instance_dict["P"]
     T = instance_dict["T"]
     len_T = instance_dict["t"]
-    len_P = instance_dict["p"]
     set_up_cost = instance_dict["set_up_cost"]
     variable_prod_cost = instance_dict["variable_prod_cost"]
     holding_cost = instance_dict["holding_cost"]
     mtn_cost = instance_dict["mtn_cost"]
     demand = instance_dict["demand"]
-    alpha = instance_dict["alpha"]
     cmax = instance_dict["cmax"]
     
     model = Model(optimizer_with_attributes(Gurobi.Optimizer, "Threads" => nbr_thread))
@@ -111,7 +119,7 @@ function model_mip_zt(instance_dict, nbr_thread, silent)
     @constraint(model, c6[t in T], Y[t] <= sum(y[i,t] for  i in P))
     @constraint(model, c[1] <= cmax*z[1])
     @constraint(model, c7[t in T], c[t] <= cmax)
-    @constraint(model, c8[t in 1:len_T-1], c[t+1] <= c[t] - 0.15*cmax + cmax*z[t+1] + cmax*(1-Y[t]))
+    @constraint(model, c8[t in 1:len_T-1], c[t+1] <= c[t] - beta*cmax + cmax*z[t+1] + cmax*(1-Y[t]))
     @constraint(model, c9[t in 1:len_T-1], c[t+1] <= c[t] + cmax*z[t+1] + cmax*Y[t])
     
     #@objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(variable_prod_cost[i,k]*x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t] for t in T))

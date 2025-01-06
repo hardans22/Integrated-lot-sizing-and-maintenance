@@ -2,34 +2,63 @@ MODEL PLANT Z_T WITH 1 THREADS
 ALPHA = 0.8
 -------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
 p = 5
-t = 10
-Nombre de maintenance : 2.0
-Nombre de maintenance : 2.0
-Nombre de maintenance : 2.0
-Nombre de maintenance : 2.0
-Nombre de maintenance : 2.0
-Nombre de maintenance : 2.0
-Nombre de maintenance : 2.0
-Nombre de maintenance : 2.0
-Nombre de maintenance : 2.0
-Nombre de maintenance : 2.0
-Liste des objectifs de chaque instance : Any[24046.0, 23165.0, 25813.0, 25567.0, 27632.0, 24383.0, 21823.0, 25134.0, 24786.0, 26188.0]
-Moyenne des objectifs : 24853.7
-Liste des gaps de chaque instance : Any[0.0, 0.0, 0.0, 0.0, 0.0, 0.0088, 0.0, 0.0, 0.0067, 0.0]
-Moyenne des gaps : 0.0016
-Liste des objective_bound de chaque instance: Any[24046.0, 23165.0, 25813.0, 25567.0, 27632.0, 24380.86, 21823.0, 25134.0, 24784.35, 26188.0]
-Moyenne des objective_bound : 24853.321
-Liste des nombres de noeuds explorés pour chaque instance : Any[135, 121, 106, 460, 648, 217, 510, 154, 715, 142]
-Moyenne du nombre de noeuds explorés : 320.8
-Liste des temps de résolution de chaque instance : Any[0.142, 0.1571, 0.1458, 0.2754, 0.406, 0.1782, 0.3487, 0.1304, 0.4222, 0.1577]
-Moyenne des temps : 0.2364
+t = 5
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Liste des objectifs de chaque instance : Any[13014.0, 15773.5, 13250.0, 14845.0, 12329.0, 12033.0, 14510.0, 14507.5, 13682.0, 11989.0]
+Moyenne des objectifs : 13593.3
+Liste des gaps de chaque instance : Any[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+Moyenne des gaps : 0.0
+Liste des objective_bound de chaque instance: Any[13014.0, 15773.5, 13250.0, 14845.0, 12329.0, 12033.0, 14510.0, 14507.5, 13682.0, 11989.0]
+Moyenne des objective_bound : 13593.3
+Liste des nombres de noeuds explorés pour chaque instance : Any[1, 1, 1, 1, 1, 1, 1, 17, 1, 1]
+Moyenne du nombre de noeuds explorés : 2.6
+Liste des temps de résolution de chaque instance : Any[0.0055, 0.0127, 0.0028, 0.0075, 0.0023, 0.0014, 0.008, 0.0567, 0.0015, 0.0025]
+Moyenne des temps : 0.0101
 
 Pourcentage des coûts : 
-Maintenance : 25.0%
-Holding : 24.0%
-Setup : 51.0%
+Maintenance : 27.0%
+Holding : 20.0%
+Setup : 53.0%
+TOTAL : 100.0%
+-------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
+p = 5
+t = 10
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Liste des objectifs de chaque instance : Any[20361.0, 20445.0, 22940.0, 21994.0, 23009.0, 21534.0, 19006.0, 22180.5, 22072.0, 22830.0]
+Moyenne des objectifs : 21637.15
+Liste des gaps de chaque instance : Any[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+Moyenne des gaps : 0.0
+Liste des objective_bound de chaque instance: Any[20361.0, 20445.0, 22940.0, 21994.0, 23009.0, 21534.0, 19006.0, 22180.5, 22072.0, 22830.0]
+Moyenne des objective_bound : 21637.15
+Liste des nombres de noeuds explorés pour chaque instance : Any[1, 1, 1, 1, 1, 1, 1, 54, 1, 5]
+Moyenne du nombre de noeuds explorés : 6.7
+Liste des temps de résolution de chaque instance : Any[0.0095, 0.0223, 0.0805, 0.0098, 0.0368, 0.0056, 0.0051, 0.1398, 0.0966, 0.0779]
+Moyenne des temps : 0.0484
+
+Pourcentage des coûts : 
+Maintenance : 15.0%
+Holding : 27.0%
+Setup : 58.0%
 TOTAL : 100.0%
 
 
 Dictionnaire de toutes les valeurs objectives 
-Dict{Any, Any}("5_10" => Any[24046.0, 23165.0, 25813.0, 25567.0, 27632.0, 24383.0, 21823.0, 25134.0, 24786.0, 26188.0])
+Dict{Any, Any}("5_10" => Any[20361.0, 20445.0, 22940.0, 21994.0, 23009.0, 21534.0, 19006.0, 22180.5, 22072.0, 22830.0], "5_5" => Any[13014.0, 15773.5, 13250.0, 14845.0, 12329.0, 12033.0, 14510.0, 14507.5, 13682.0, 11989.0])
