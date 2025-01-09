@@ -7,7 +7,7 @@ from numpy import random as rd
 
 def gen_instance(p, t, fp=False):
     if os.path.isfile(fp):
-        T, P, alpha, set_up_cost,variable_prod_cost, holding_cost, demand, mtn_cost, cmax = read_instance(fp)
+        T, P, alpha, set_up_cost,variable_prod_cost, holding_cost, demand, mtn_cost, C_max = read_instance(fp)
 
     else:
         T = range(t)
@@ -34,7 +34,7 @@ def gen_instance(p, t, fp=False):
         #mtn_cost = [rd.randint(2000, 5000) for _ in T]
         mtn_cost = [rd.randint(500, 1000) for _ in T]
 
-        cmax = p * rd.randint(40, 50)
+        C_max = p * rd.randint(40, 50)
         if fp:
             file = open(fp, "w+")
             file.write('Set of periods in the planning horizon T: \n' + str(t) + '\n' +
@@ -49,19 +49,19 @@ def gen_instance(p, t, fp=False):
                      'Demand for each product in each period d: \n' +
                        json.dumps(demand) + '\n' +
                      'Maintenance cost in each period m: \n' + str(mtn_cost) + '\n' +
-                     'Maximum capacity of the machine cmax: \n' + str(cmax))
+                     'Maximum capacity of the machine C_max: \n' + str(C_max))
 
             print(file.read())
             file.close()
 
     return {'T': T, 'P': P, 'alpha': 1, 'set_up_cost': set_up_cost, 'variable_prod_cost': variable_prod_cost, 
-            'holding_cost': holding_cost, 'demand': demand , 'mtn_cost': mtn_cost, 'cmax': cmax}
+            'holding_cost': holding_cost, 'demand': demand , 'mtn_cost': mtn_cost, 'C_max': C_max}
 
 def read_instance(fp):
     """ Read an instance from the specified filename.
 
     >>> fp = open('instances/instance1.txt')
-    >>> t, n, a, b, f, p, h, d, m, cmax = read_instance(fp)
+    >>> t, n, a, b, f, p, h, d, m, C_max = read_instance(fp)
 
     Return values:
       - t (int): Number of periods.
@@ -72,7 +72,7 @@ def read_instance(fp):
       - h (list x list): Inventory holding cost.
       - d (list x list): Demand.
       - m (list): Maintenance cost.
-      - cmax (int): Maximum capacity.
+      - C_max (int): Maximum capacity.
 
     """
     file = open(fp)
@@ -90,6 +90,6 @@ def read_instance(fp):
     demand = json.loads(data[13])
 
     mtn_cost = json.loads(data[15])
-    cmax = int(data[-1])
+    C_max = int(data[-1])
 
-    return range(t), range(p), alpha, set_up_cost, variable_prod_cost, holding_cost, demand, mtn_cost, cmax
+    return range(t), range(p), alpha, set_up_cost, variable_prod_cost, holding_cost, demand, mtn_cost, C_max

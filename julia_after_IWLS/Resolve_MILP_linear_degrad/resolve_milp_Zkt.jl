@@ -74,24 +74,35 @@ if ChangeOutputFiles
         write(file, "MODEL PLANT Z_kT WITH "*string(nbr_thread)*" THREADS")
     end
     write(file, "\nBETA = "*string(beta))
+
+    if option_instance == "ABC"
+        write(file, "\n INSTANCE ABC")
+    else
+        write(file, "\n INSTANCE CLASSIQUE")
+    end
+
+    if cost_config == "config2"
+        write(file, "\n MAINTENANCE COST CONFIG 2 ")
+    elseif cost_config == "config3"
+        write(file, "\n MAINTENANCE COST CONFIG 3 ")
+    else
+        write(file, "\nMAINTENANCE COST CONFIG 1: (Coût de maintenance et de setup dans le même intervalle) ")
+    end
 end
 
+println("BETA = ", beta)
+
 if option_instance == "ABC"
-    println("\n INSTANCE ABC")
-    write(file, "\n INSTANCE ABC")
+    println("\nINSTANCE ABC")
 else
-    println("\n INSTANCE CLASSIQUE")
-    write(file, "\n INSTANCE CLASSIQUE")
+    println("\nINSTANCE CLASSIQUE")
 end
 
 if cost_config == "config2"
-    println("\n MAINTENANCE COST CONFIG 2 ")
-    write(file, "\n MAINTENANCE COST CONFIG 2 ")
+    println("\nMAINTENANCE COST CONFIG 2 ")
 elseif cost_config == "config3"
-    println("\n MAINTENANCE COST CONFIG 3 ")
-    write(file, "\n MAINTENANCE COST CONFIG 3 ")
+    println("\nMAINTENANCE COST CONFIG 3 ")
 else
-    write(file, "\n MAINTENANCE COST CONFIG 1: (Coût de maintenance et de setup dans le même intervalle) ")
     println("\n MAINTENANCE COST CONFIG 1: (Coût de maintenance et de setup dans le même intervalle) ")
 end
 
@@ -103,6 +114,7 @@ means_gap = []
 means_time = []
 means_nodes = []
 means_bounds = []
+nbr_opt = []
 means_mtn_cost = []
 means_hld_cost = []
 means_prd_cost = []
@@ -116,6 +128,7 @@ list_gap = []
 list_time = []
 list_nodes = []
 list_bounds = []
+list_if_opt = []
 
 for p in list_p
     for t in list_t
@@ -124,6 +137,7 @@ for p in list_p
         allgap = []
         allnodes = []
         allbounds = []
+        all_if_opt = []
         summtncost = 0
         sumhldcost = 0
         sumprdcost = 0
@@ -183,6 +197,7 @@ for p in list_p
             z = result["z"]
             y = result["y"]
             
+            #=
             println("y = ", y)
             println("c = ", c)
             
@@ -192,7 +207,7 @@ for p in list_p
             #println("z = ", z)
 
             #println("x = ", x)
-            
+            =#
 
             if model_type == "INITIAL_Zt" || model_type == "INITIAL_Zkt"
                 I = result["I"]
@@ -203,6 +218,11 @@ for p in list_p
             gap = result["gap"]
             nodes = result["nbr_nodes"]
             dual_objs = result["dual_obj"]
+            if gap < 0.01
+                push!(all_if_opt, 1)
+            else
+                push!(all_if_opt, 1)
+            end
             push!(allobj, round(obj, digits = 2))
             push!(alltime, round(time, digits = 4))
             push!(allgap,round(gap, digits = 4))
@@ -211,7 +231,6 @@ for p in list_p
         
             total_mtn_cost = sum(mtn_cost[l]*z[l,l] for l in T)
         
-            
             if model_type == "INITIAL_Zt" ||  model_type == "INITIAL_Zkt"      
                 total_hld_cost = sum(holding_cost[i,l]*I[i,l] for i in P, l in T)
                 #total_prd_cost = sum(variable_prod_cost[i,l]*x[i,l] for i in P, l in T)
@@ -247,12 +266,14 @@ for p in list_p
         append!(list_time, alltime)
         append!(list_nodes, allnodes)
         append!(list_bounds, allbounds)
+        append!(list_if_opt, all_if_opt)
 
         m_obj = round(mean(allobj), digits = 2)
         m_gap = round(mean(allgap), digits = 4)
         m_time = round(mean(alltime), digits = 4)
         m_nodes = round(mean(allnodes), digits = 4)
         m_bounds = round(mean(allbounds), digits = 4)
+        m_nbr_opt = sum(all_if_opt)
         mtn_per = round(summtncost/sum(allobj)*100)
         hld_per = round(sumhldcost/sum(allobj)*100)
         prd_per = round(sumprdcost/sum(allobj)*100)
@@ -267,6 +288,7 @@ for p in list_p
         push!(means_hld_cost, hld_per)
         push!(means_prd_cost, prd_per)
         push!(means_stp_cost, stp_per)
+        push!(nbr_opt, m_nbr_opt)
         
         println("\nMoyenne des objectifs : ", m_obj)
         println("\nMoyenne des CPU time : ", m_time)
@@ -297,34 +319,16 @@ for p in list_p
 end
 if ChangeOutputFiles
     write(file, "\n\n\nDictionnaire de toutes les valeurs objectives \n"*string(dict_obj))
-    dataframe1 = DataFrames.DataFrame(Instances = group_instances, UB = means_obj, LB = means_bounds, Gap = means_gap, Nodes = means_nodes, Time = means_time, Mtn = means_mtn_cost, Hld = means_hld_cost, Prd = means_prd_cost, Stp = means_stp_cost)
-    dataframe2 = DataFrames.DataFrame(Instances = list_instances, UB = list_obj, LB = list_bounds, Gap = list_gap, Nodes = list_nodes, Time = list_time)
+    dataframe1 = DataFrames.DataFrame(Instances = group_instances, UB = means_obj, LB = means_bounds, Gap = means_gap, Nodes = means_nodes, Time = means_time, Opt = nbr_opt, Mtn = means_mtn_cost, Hld = means_hld_cost, Prd = means_prd_cost, Stp = means_stp_cost)
+    dataframe2 = DataFrames.DataFrame(Instances = list_instances, UB = list_obj, LB = list_bounds, Gap = list_gap, Nodes = list_nodes, Time = list_time, Opt = list_if_opt)
     
-    if model_type == "INITIAL_Zt"
-        if option_instance == "ABC"
-            XLSX.writetable(Outputs_fold*"result_milp_Zt_ABC_"*string(nbr_thread)*"_thread.xlsx", dataframe1, overwrite=true)
-            XLSX.writetable(Outputs_fold*"all_instances_result_milp_Zt_ABC_"*string(nbr_thread)*"_thread.xlsx", dataframe2, overwrite=true)
-        else
-            XLSX.writetable(Outputs_fold*"result_milp_Zt_"*string(nbr_thread)*"_thread.xlsx", dataframe1, overwrite=true)
-            XLSX.writetable(Outputs_fold*"all_instances_result_milp_Zt_"*string(nbr_thread)*"_thread.xlsx", dataframe2, overwrite=true)
-        end
-
-    elseif model_type == "INITIAL_Zkt"
+    if model_type == "INITIAL_Zkt"
         if option_instance == "ABC"
             XLSX.writetable(Outputs_fold*"result_milp_Zkt_ABC_"*string(nbr_thread)*"_thread.xlsx", dataframe1, overwrite=true)
             XLSX.writetable(Outputs_fold*"all_instances_result_milp_Zkt_ABC_"*string(nbr_thread)*"_thread.xlsx", dataframe2, overwrite=true)
         else
             XLSX.writetable(Outputs_fold*"result_milp_Zkt_"*string(nbr_thread)*"_thread.xlsx", dataframe1, overwrite=true)
             XLSX.writetable(Outputs_fold*"all_instances_result_milp_Zkt_"*string(nbr_thread)*"_thread.xlsx", dataframe2, overwrite=true)
-        end
-
-    elseif model_type == "PLANT_Zt"
-        if option_instance == "ABC"
-            XLSX.writetable(Outputs_fold*"result_plant_Zt_ABC_"*string(nbr_thread)*"_thread.xlsx", dataframe1, overwrite=true)
-            XLSX.writetable(Outputs_fold*"all_instances_result_plant_Zt_ABC_"*string(nbr_thread)*"_thread.xlsx", dataframe2, overwrite=true)
-        else
-            XLSX.writetable(Outputs_fold*"result_plant_Zt_"*string(nbr_thread)*"_thread.xlsx", dataframe1, overwrite=true)
-            XLSX.writetable(Outputs_fold*"all_instances_result_plant_Zt_"*string(nbr_thread)*"_thread.xlsx", dataframe2, overwrite=true)
         end
 
     elseif model_type == "PLANT_Zkt"

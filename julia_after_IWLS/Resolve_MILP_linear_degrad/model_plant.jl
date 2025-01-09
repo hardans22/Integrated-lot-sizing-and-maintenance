@@ -11,9 +11,10 @@ function model_mip_zkt(instance_dict, nbr_thread, silent, beta)
     mtn_cost = instance_dict["mtn_cost"]
     demand = instance_dict["demand"]
     alpha = instance_dict["alpha"]
-    cmax = instance_dict["cmax"]
+    C_max = instance_dict["C_max"]
     
     model = Model(optimizer_with_attributes(Gurobi.Optimizer, "Threads" => nbr_thread))
+
     @variable(model, 0 <= x[i in P, k in T, t in k:len_T])
     @variable(model, 0 <= c[T])
     @variable(model, 0 <= y[P,T] <= 1, Bin)
@@ -21,20 +22,16 @@ function model_mip_zkt(instance_dict, nbr_thread, silent, beta)
 
     
     @constraint(model, c1[i in P, t in T], sum(x[i,k,t] for k in 1:t) == demand[i,t])
-    
     @constraint(model, c2[i in P, k in T, t in k:len_T], x[i,k,t] <= demand[i,t]*y[i,k])
-    
     @constraint(model, c3[t in T], sum(x[i,t,j] for i in P, j in t:len_T) <= c[t])
 
-    @constraint(model, c[1] <= cmax*z[1,1])
-    @constraint(model, c6[t in T], c[t] <= cmax) #Peut être pas necessaire
-
+    @constraint(model, c4, c[1] <= C_max*z[1,1])
+    #@constraint(model, c5[t in T], c[t] <= C_max) #Peut être pas necessaire
+    @constraint(model, c6[k in T, t in k+1:len_T], z[k,t] <= z[k,k] )
+    @constraint(model, c7[t in T], sum(z[k,t] for k in 1:t) == 1)
+    @constraint(model, c8[t in 1:len_T], c[t] == C_max - beta*C_max*sum((t-k)*z[k,t] for k in 1:t))
     
-    @constraint(model, c7[k in T, t in k+1:len_T], z[k,t] >= z[k,k] - sum(z[l,l] for l in k+1:t))
-    @constraint(model, c8[t in T], sum(z[k,t] for k in 1:t) <= 1)
 
-    @constraint(model, c9[t in 1:len_T], c[t] <= cmax - beta*cmax*sum((t-k)*z[k,t] for k in 1:t))
-    
     @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t,t] for t in T))
     
     if silent
@@ -50,15 +47,7 @@ function model_mip_zkt(instance_dict, nbr_thread, silent, beta)
     gap = relative_gap(model)*100
     nbr_nodes =  MOI.get(model, MOI.NodeCount())
     dual_obj = objective_bound(model)
-     #=
-    for i in P
-        println(sum(sy[i,:]))
-    end
-    =# 
-    nbr_set_up = []
-    #println("\nMILP_obj = ", obj)
     time = solve_time(model)
-    #println("Temps de résolution MILP = ", time, "s")
     
     return Dict("obj" => obj, "z" => sz, "c" => sc, "y" => sy, "x" => sx, "time" => time, "gap" => gap, "nbr_nodes" => nbr_nodes, "dual_obj" => dual_obj)
 end
@@ -75,29 +64,25 @@ function model_mip_zt(instance_dict, nbr_thread, silent, beta)
     holding_cost = instance_dict["holding_cost"]
     mtn_cost = instance_dict["mtn_cost"]
     demand = instance_dict["demand"]
-    cmax = instance_dict["cmax"]
+    C_max = instance_dict["C_max"]
     
     model = Model(optimizer_with_attributes(Gurobi.Optimizer, "Threads" => nbr_thread))
+
     @variable(model, 0 <= x[i in P, k in T, t in k:len_T])
     @variable(model, 0 <= c[T])
-
-   
     @variable(model, 0 <= y[P,T] <= 1, Bin)
     @variable(model, 0 <= z[T] <=1, Bin)
         
     
     @constraint(model, c1[i in P, t in T], sum(x[i,k,t] for k in 1:t) == demand[i,t])
-    
     @constraint(model, c2[i in P, k in T, t in k:len_T], x[i,k,t] <= demand[i,t]*y[i,k])
-    
     @constraint(model, c3[t in T], sum(x[i,t,j] for i in P, j in t:len_T) <= c[t])
 
+    @constraint(model, c4, c[1] <= C_max*z[1])
+    @constraint(model, c5[t in T], c[t] <= C_max) ;
+    @constraint(model, c6[t in 2:len_T], c[t] <= c[t-1] - beta*C_max + C_max*z[t])
     
-    @constraint(model, c[1] <= cmax*z[1])
-    @constraint(model, c7[t in T], c[t] <= cmax) ; # Peut être pas necessaire
 
-    @constraint(model, c8[t in 2:len_T], c[t] <= c[t-1] - beta*cmax + cmax*z[t])
-    
     @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t] for t in T))
     
     if silent
@@ -113,16 +98,7 @@ function model_mip_zt(instance_dict, nbr_thread, silent, beta)
     gap = relative_gap(model)*100
     nbr_nodes =  MOI.get(model, MOI.NodeCount())
     dual_obj = objective_bound(model)
-
-     #=
-    for i in P
-        println(sum(sy[i,:]))
-    end
-    =# 
-    nbr_set_up = []
-    #println("\nMILP_obj = ", obj)
     time = solve_time(model)
-    #println("Temps de résolution MILP = ", time, "s")
     
     return Dict("obj" => obj, "z" => sz, "c" => sc, "y" => sy, "x" => sx, "time" => time, "gap" => gap, "nbr_nodes" => nbr_nodes, "dual_obj" => dual_obj)
 end
