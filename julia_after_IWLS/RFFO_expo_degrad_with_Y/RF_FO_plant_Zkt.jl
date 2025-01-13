@@ -87,11 +87,7 @@ function buildM(instance_dict,rf_or_fo, milp_limit)
 
     #Les variables
     model[:x] = @variable(model, 0 <= x[i in P, k in T, t in k:len_T])
-
     model[:c] = @variable(model, 0 <= c[T])
-
-    model[:u] = @variable(model, 0 <= u[T])
-
     model[:Y] = @variable(model, 0 <= Y[T] <=1)
 
     if rf_or_fo == "RF"
@@ -105,30 +101,23 @@ function buildM(instance_dict,rf_or_fo, milp_limit)
     #Les contraintes
 
     @constraint(model, c1[i in P, t in T], sum(x[i,k,t] for k in 1:t) == demand[i,t])
-
     @constraint(model, c2[i in P, k in T, t in k:len_T], x[i,k,t] <= demand[i,t]*y[i,k])
-
     model[:c4] = @constraint(model, c4[t in T], sum(x[i,t,j] for i in P, j in t:len_T) - u[t] <= c[t])
 
     @constraint(model, c3[i in P, t in T], y[i,t] <= Y[t])
     @constraint(model, c5[t in T], Y[t] <= sum(y[i,t] for  i in P))
     
     @constraint(model, c6[k in T, t in k+1:len_T], z[k,t] <= z[k,k])
-    @constraint(model, c7[t in T], sum(z[k,t] for k in 1:t) <= 1)
+    @constraint(model, c7[t in T], sum(z[k,t] for k in 1:t) == 1)
     
     @constraint(model, c8[t in T], c[t] <= cmax)
-    @constraint(model, c[1] <= cmax*z[1,1])
+    @constraint(model, c9, c[1] <= cmax*z[1,1])
     
-    @constraint(model, c9[t in 1:len_T-1], c[t+1] <= alpha*c[t] + cmax*z[t+1,t+1] + cmax*(1-Y[t]))
-    @constraint(model, c10[t in 1:len_T-1], c[t+1] <= c[t] + cmax*z[t+1,t+1] + cmax*Y[t])
-    
-    #objective
-    #obj = sum(set_up_cost .* y + variable_prod_cost .*x + holding_cost .*I) + sum(mtn_cost[t]*z[t,t] for t in T)
-    coef = sum(mtn_cost)/(len_T)
-    #obj += sum(coef*u[t] for t in T)
+    @constraint(model, c10[t in 1:len_T-1], c[t+1] <= alpha*c[t] + cmax*z[t+1,t+1] + cmax*(1-Y[t]))
+    @constraint(model, c11[t in 1:len_T-1], c[t+1] <= c[t] + cmax*z[t+1,t+1] + cmax*Y[t])
 
-    @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(variable_prod_cost[i,k]*x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t,t] for t in T) + sum(coef*u[t] for t in T))
-    @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t,t] for t in T) + sum(coef*u[t] for t in T))
+
+    @objective(model, Min, sum(sum(holding_cost[i,j] for j in k:t-1) * x[i,k,t] for i in P, k in T, t in k:len_T) + sum(set_up_cost[i,t]*y[i,t] for i in P, t in T) + sum(mtn_cost[t]*z[t,t] for t in T))
     
     set_time_limit_sec(model, milp_limit)
     
@@ -152,7 +141,6 @@ function solve_model(model, y_fix, y_mip, z_fix, z_mip, sy, sz, rf_or_fo)
     y = model[:y]
     z = model[:z]
     c = model[:c]
-    u = model[:u]
 
     cts = []
     z_cts = []
@@ -190,7 +178,6 @@ function solve_model(model, y_fix, y_mip, z_fix, z_mip, sy, sz, rf_or_fo)
     sy = round.(JuMP.value.(y), digits = 3)
     sz = round.(JuMP.value.(z), digits = 3)
     sc = round.(JuMP.value.(c), digits = 3)
-    su = round.(JuMP.value.(u), digits = 3)
     
     if rf_or_fo == "FO" #Suppression des contraintes si c'est le Fix-and-optimize
         for ct in cts
@@ -201,11 +188,11 @@ function solve_model(model, y_fix, y_mip, z_fix, z_mip, sy, sz, rf_or_fo)
         end 
     end 
 
-    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "su" => su, "model" => model)
+    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "model" => model)
 end
 
 
-function RelaxAndFix(mdl, rfSize, step, instance_dict, time_limit)
+function RelaxAndFix_column(mdl, rfSize, step, instance_dict, time_limit)
     #=
         PARCOURS EN COLONNE PAR BLOC
         mdl = modèle crée 
@@ -289,19 +276,17 @@ function RelaxAndFix(mdl, rfSize, step, instance_dict, time_limit)
         y_lp = [elt for elt in y_lp if !(elt in y_window)]
         obj = result["obj"]
         sx = result["sx"]
-        su = result["su"]
         #println("Objectif : ", obj)
         timeElapsed = time() - begin_time
 
         if (all(isinteger, sy) && all(isinteger, sz)) || timeElapsed >= time_limit
-            return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "su" => su)
+            return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc)
         end
     end
 end
 
 
-
-function RelaxAndFix_0(mdl, rfSize, step, instance_dict)
+function RelaxAndFix_row(mdl, rfSize, step, instance_dict)
     #=
         PARCOURS EN COLONNE PAR BLOC
         mdl = modèle crée 
@@ -386,17 +371,15 @@ function RelaxAndFix_0(mdl, rfSize, step, instance_dict)
         y_lp = [elt for elt in y_lp if !(elt in y_window)]
         obj = result["obj"]
         sx = result["sx"]
-        su = result["su"]
         #println("Objectif : ", obj)
         if all(isinteger, sy) && all(isinteger, sz)
-            return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "su" => su)
+            return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc)
         end
     end
 end
 
 
-
-function FixAndOptimize(mdl, sol_y, sol_z, foSize, step, instance_dict, time_limit)
+function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, time_limit)
     begin_time = time()
     len_T = instance_dict["t"]
     T = instance_dict["T"]
@@ -463,7 +446,6 @@ function FixAndOptimize(mdl, sol_y, sol_z, foSize, step, instance_dict, time_lim
         
         obj = result["obj"]
         sx = result["sx"]
-        su = result["su"]
         #println("\tObjectif : ", obj)
         timeElapsed = time() - begin_time
         
@@ -472,12 +454,11 @@ function FixAndOptimize(mdl, sol_y, sol_z, foSize, step, instance_dict, time_lim
         end 
     end
 
-    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "su" => su)
+    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc)
 end 
 
 
-
-function FixAndOptimize_0(mdl, sol_y, sol_z, foSize, step, instance_dict)
+function FixAndOptimize_row(mdl, sol_y, sol_z, foSize, step, instance_dict)
     begin_time = time()
     len_T = instance_dict["t"]
     T = instance_dict["T"]
@@ -545,7 +526,6 @@ function FixAndOptimize_0(mdl, sol_y, sol_z, foSize, step, instance_dict)
         
         obj = result["obj"]
         sx = result["sx"]
-        su = result["su"]
         #println("\tObjectif : ", obj)
 
         if curseur == t
@@ -553,7 +533,7 @@ function FixAndOptimize_0(mdl, sol_y, sol_z, foSize, step, instance_dict)
         end 
     end
 
-    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "su" => su)
+    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc)
 end 
 
 

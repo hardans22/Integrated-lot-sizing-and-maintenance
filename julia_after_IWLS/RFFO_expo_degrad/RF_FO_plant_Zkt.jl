@@ -56,7 +56,7 @@ function buildM(instance_dict,rf_or_fo, milp_limit)
 
     @constraint(model, c3, c[1] <= C_max*z[1,1])
     @constraint(model, c5[k in T, t in k+1:len_T], z[k,t] <= z[k,k])
-    @constraint(model, c6[t in T], c[t] <= C_max*(sum(alpha^(t-k)*z[k,t] for k in 1:t)))
+    @constraint(model, c6[t in T], c[t] == C_max*(sum(alpha^(t-k)*z[k,t] for k in 1:t)))
     @constraint(model, c7[t in T], sum(z[k,t] for k in 1:t) == 1)
 
 

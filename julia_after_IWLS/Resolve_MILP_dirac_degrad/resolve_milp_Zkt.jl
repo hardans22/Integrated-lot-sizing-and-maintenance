@@ -229,7 +229,7 @@ for p in list_p
             if gap < 0.01
                 push!(all_if_opt, 1)
             else
-                push!(all_if_opt, 1)
+                push!(all_if_opt, 0)
             end
             push!(allobj, round(obj, digits = 2))
             push!(alltime, round(time, digits = 4))

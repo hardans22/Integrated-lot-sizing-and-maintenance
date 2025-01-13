@@ -68,7 +68,7 @@ function buildM(instance_dict, rf_or_fo, milp_limit)
 end
 
 
-function solve_model(model, w_fix, w_mip, sy, sz, rf_or_fo)
+function solve_model(model, w_fix, w_mip, sy, sz, rf_or_fo, mtn_row = 1)
     #=
         Résolution du modèle
         model : le modèle crée
@@ -89,7 +89,9 @@ function solve_model(model, w_fix, w_mip, sy, sz, rf_or_fo)
     #Ajout des contraintes pour fixer les variables
     for elt in w_fix
         i, t = elt[1], elt[2]
-        if i == 1 # Si i =1 alors c'est une variable de maintenance
+        if i < mtn_row 
+            ct = @constraint(model, y[i,t] == sy[i,t])
+        elseif i == mtn_row # Si i =1 alors c'est une variable de maintenance
             ct = @constraint(model, z[t] == sz[t])
         else # Sinon c'est une variable de mise en route 
             ct = @constraint(model, y[i-1,t] == sy[i-1,t])
@@ -100,7 +102,9 @@ function solve_model(model, w_fix, w_mip, sy, sz, rf_or_fo)
     if rf_or_fo == "RF"  #Si c'est le Relax-and-fix, on ajoute ceci
         for elt in w_mip 
             i, t = elt[1], elt[2]
-            if i == 1
+            if i < mtn_row
+                set_binary(y[i,t])
+            elseif i == mtn_row
                 set_binary(z[t])
             else
                 set_binary(y[i-1,t])
@@ -204,7 +208,7 @@ function RelaxAndFix_column(mdl, rfSize, step, instance_dict, time_limit)
 end
 
 
-function RelaxAndFix_row(mdl, rfSize, step, instance_dict)
+function RelaxAndFix_row(mdl, rfSize, step, instance_dict, time_limit, mtn_row)
     #=
         PARCOURS EN LIGNE PAR BLOC 
         mdl = modèle crée 
@@ -253,7 +257,7 @@ function RelaxAndFix_row(mdl, rfSize, step, instance_dict)
         #println("w_mip : ", w_mip)
         println("w_lp : ", w_lp)
         =#
-        result = solve_model(mdl, w_fix, w_mip, sy, sz, rf_or_fo)
+        result = solve_model(mdl, w_fix, w_mip, sy, sz, rf_or_fo,mtn_row)
         sy = result["sy"]
         sz = result["sz"]
         sc = result["sc"]
@@ -274,7 +278,8 @@ function RelaxAndFix_row(mdl, rfSize, step, instance_dict)
         obj = result["obj"]
         sx = result["sx"]
         #println("Objectif : ", obj)
-        if all(isinteger, sy) && all(isinteger, sz)
+        timeElapsed = time() - begin_time
+        if all(isinteger, sy) && all(isinteger, sz) || timeElapsed >= time_limit
             return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc)
         end
     end
@@ -460,7 +465,7 @@ end
 
 
 
-function FixAndOptimize_row(mdl, sol_y, sol_z, foSize, step, instance_dict)
+function FixAndOptimize_row(mdl, sol_y, sol_z, foSize, step, instance_dict, time_limit, mtn_row)
     #=
         PARCOURS EN LIGNE PAR BLOC 
         mdl = modèle crée 
@@ -498,7 +503,7 @@ function FixAndOptimize_row(mdl, sol_y, sol_z, foSize, step, instance_dict)
         println("w_fix : ", w_fix)
         println("w_mip : ", w_mip)
         =#      
-        result = solve_model(mdl, w_fix, w_mip, sy, sz, rf_or_fo)
+        result = solve_model(mdl, w_fix, w_mip, sy, sz, rf_or_fo, mtn_row)
         sy = result["sy"]
         sz = result["sz"]
         sc = result["sc"]
@@ -519,10 +524,10 @@ function FixAndOptimize_row(mdl, sol_y, sol_z, foSize, step, instance_dict)
         
         obj = result["obj"]
         sx = result["sx"]
-        sI = result["sI"]
         #println("\tObjectif : ", obj)
+        timeElapsed = time() - begin_time
 
-        if curseur == t
+        if curseur == t || timeElapsed >= time_limit
             break
         end 
     end

@@ -16,8 +16,9 @@ model_type = "PLANT_Zt"
 
 cost_config = ARGS[1]
 alpha = parse(Float64, ARGS[2])
+mtn_row = parse(Int64, ARGS[3])
 
-
+#mtn_row = 1
 
 if cost_config == "config1"
     first_fold = "/MTN-COST-CONFIG-1"
@@ -81,13 +82,13 @@ for version in 1:2
 
     model = buildM(instance,"RF", 18)
 
-    rslt = RelaxAndFix_column(model, wSize, step, instance, 60)
+    rslt = RelaxAndFix_row(model, wSize, step, instance, 60, mtn_row)
     
     ssy = rslt["sy"]
     ssz = rslt["sz"]
     mdl = buildM(instance,"FO", 18)
 
-    rslt_rf = FixAndOptimize_column(mdl, ssy, ssz, wSize, step, instance, 60)
+    rslt_rf = FixAndOptimize_row(mdl, ssy, ssz, wSize, step, instance, 60, mtn_row)
 end    
 
 #Les informations necessaires 
@@ -108,7 +109,7 @@ fo_all_size = Dict("5" => 3, "10" =>5, "25" => 8)
         
 fo_all_step = Dict("5" => 1, "10" =>2, "25" => 2)
 
-list_p = [5, 20] 
+list_p = [5, 20, 50, 100] 
 list_t = [5, 10]
 group_instances = []
 means_rf_obj = []
@@ -210,7 +211,7 @@ for p in list_p
             time_limit = 3600
 
             begin_time = time()
-            result_rf = RelaxAndFix_column(rfmodel, rfSize, rfStep, instance_dict, time_limit)
+            result_rf = RelaxAndFix_row(rfmodel, rfSize, rfStep, instance_dict, time_limit, mtn_row)
             rf_timeElapsed = round(time() - begin_time, digits = 4)
 
             sx = result_rf["sx"]
@@ -241,7 +242,7 @@ for p in list_p
             fo_obj = 0
             fo_gap = 0
             while fo_timeElapsed < time_limit && counter <=1
-                result_fo = FixAndOptimize_column(fomodel, sy, sz, foSize, foStep, instance_dict, time_limit)
+                result_fo = FixAndOptimize_row(fomodel, sy, sz, foSize, foStep, instance_dict, time_limit, mtn_row)
                 fo_timeElapsed += round(time() - begin_time, digits = 4)
                 sx = result_fo["sx"]
                 sy = result_fo["sy"]
