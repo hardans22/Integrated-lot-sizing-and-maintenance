@@ -1,12 +1,12 @@
-using PyCall, Statistics, DataFrames, XLSX, JSON
+using PyCall, Statistics, DataFrames, XLSX
 
 
 pushfirst!(PyVector(pyimport("sys")."path"), "../")
 init  = pyimport("__init__")
 
-include("RF_FO_plant_Zt.jl")
-#include("RF_FO_Zt.jl")
-include("get_milp_obj_values.jl")
+include("../RFFO_plant_Zt.jl")
+include("buildM_plant.jl")
+include("../get_milp_obj_values.jl")
 
 option_instance = ""
 ChangeOutputFiles = true
@@ -92,13 +92,13 @@ for version in 1:2
     wSize = 3
     step = 1
 
-    model = buildM(instance,"RF", 18, gamma, delta)
+    model = buildM_Zt(instance,"RF", 18, gamma, delta)
 
     rslt = RelaxAndFix_column(model, wSize, step, instance, 60)
     
     ssy = rslt["sy"]
     ssz = rslt["sz"]
-    mdl = buildM(instance,"FO", 18, gamma, delta)
+    mdl = buildM_Zt(instance,"FO", 18, gamma, delta)
 
     rslt_rf = FixAndOptimize_column(mdl, ssy, ssz, wSize, step, instance, 60)
 end    
@@ -113,16 +113,16 @@ end
 all_milp_obj = get_milp_obj_values(f_path)
 
 
-rf_all_size = Dict("5" => 2, "10" =>3, "25" => 4)
+rf_all_size = Dict("5" => 2, "10" =>3, "25" => 5)
         
 rf_all_step = Dict("5" => 1, "10" =>1, "25" => 1)
 
-fo_all_size = Dict("5" => 3, "10" =>5, "25" => 8)
+fo_all_size = Dict("5" => 3, "10" =>5, "25" => 10)
         
-fo_all_step = Dict("5" => 1, "10" =>2, "25" => 2)
+fo_all_step = Dict("5" => 1, "10" =>2, "25" => 3)
 
-list_p = [5, 20, 50, 100] 
-list_t = [5, 10]
+list_p = [20] 
+list_t = [25]
 group_instances = []
 means_rf_obj = []
 means_rf_gap = []
@@ -147,8 +147,6 @@ list_opt_or_not = []
 for p in list_p
     for t in list_t
         println("\n-------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------")
-
-        version = 1
         println("p = ", p)
         println("t = ", t)
     
@@ -191,9 +189,9 @@ for p in list_p
         println("foStep = ", foStep)
         for version in 1:nbr_instance
             
-            #=println("\n\n--------------------INSTANCE ", version, "------------------------\n")
-            write(file, "\n\n--------------------INSTANCE "*string(version)*"------------------------")
-            =#
+            println("\t\t--------------------INSTANCE ", version, "------------------------\n")
+            #write(file, "\n\n--------------------INSTANCE "*string(version)*"------------------------")
+        
             push!(list_instances, instance*"_"*string(version))
             if option_instance == "ABC"
                 file_path = "../instances/instances_config_1_ABC/rd_instance_" * string(p) * "_" * string(t) * "_" * string(version) *".txt";
@@ -212,12 +210,12 @@ for p in list_p
             C_max = instance_dict["C_max"]
             mtn_cost = instance_dict["mtn_cost"]
             set_up_cost = instance_dict["set_up_cost"]
-            #=
-            println("RELAX AND FIX ")
-            write(file, "\nRELAX AND FIX")
-            =#
+            
+            println("\t\tRELAX AND FIX ")
+            #write(file, "\nRELAX AND FIX")
+        
             milp_limit = 360.0
-            rfmodel = buildM(instance_dict,"RF", milp_limit, gamma, delta)
+            rfmodel = buildM_Zt(instance_dict,"RF", milp_limit, gamma, delta)
             time_limit = 3600
 
             begin_time = time()
@@ -228,6 +226,8 @@ for p in list_p
             sy = result_rf["sy"]
             sz = result_rf["sz"]
             sc = result_rf["sc"]
+            iterations = result_rf["iterations"]
+            println("\t\t Iterations  = ", iterations)
             if model_type == "INITIAL_Zt"
                 sI = result_rf["sI"]
             end
@@ -238,11 +238,11 @@ for p in list_p
             =#
             push!(rfObjectifs, rf_obj)
             push!(rf_times, rf_timeElapsed)
-            #=
-            println("FIX AND OPTIMIZE ")
-            write(file, "\nFIX AND OPTIMIZE")
-            =#
-            fomodel = buildM(instance_dict,"FO", milp_limit, gamma, delta)
+            
+            println("\t\tFIX AND OPTIMIZE ")
+            #write(file, "\nFIX AND OPTIMIZE")
+            
+            fomodel = buildM_Zt(instance_dict,"FO", milp_limit, gamma, delta)
             if rf_timeElapsed < 3600
                 time_limit = 7200 - rf_timeElapsed
             end 
@@ -258,6 +258,9 @@ for p in list_p
                 sy = result_fo["sy"]
                 sz = result_fo["sz"]
                 sc = result_fo["sc"]
+
+                iterations = result_fo["iterations"]
+                println("\t\t Iterations  = ", iterations)
                 if model_type == "INITIAL_Zt"
                     sI = result_rf["sI"]
                 end

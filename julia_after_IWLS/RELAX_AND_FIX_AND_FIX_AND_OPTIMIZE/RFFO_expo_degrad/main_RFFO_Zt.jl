@@ -4,9 +4,9 @@ using PyCall, Statistics, DataFrames, XLSX, JSON
 pushfirst!(PyVector(pyimport("sys")."path"), "../")
 init  = pyimport("__init__")
 
-include("RF_FO_plant_Zt.jl")
-#include("RF_FO_Zt.jl")
-include("get_milp_obj_values.jl")
+include("../RFFO_plant_Zt.jl")
+include("buildM_plant.jl")
+include("../get_milp_obj_values.jl")
 
 option_instance = ""
 alpha = 0.7
@@ -16,9 +16,7 @@ model_type = "PLANT_Zt"
 
 cost_config = ARGS[1]
 alpha = parse(Float64, ARGS[2])
-mtn_row = parse(Int64, ARGS[3])
 
-#mtn_row = 1
 
 if cost_config == "config1"
     first_fold = "/MTN-COST-CONFIG-1"
@@ -80,15 +78,15 @@ for version in 1:2
     wSize = 3
     step = 1
 
-    model = buildM(instance,"RF", 18)
+    model = buildM_Zt(instance,"RF", 18)
 
-    rslt = RelaxAndFix_row(model, wSize, step, instance, 60, mtn_row)
+    rslt = RelaxAndFix_column(model, wSize, step, instance, 60)
     
     ssy = rslt["sy"]
     ssz = rslt["sz"]
-    mdl = buildM(instance,"FO", 18)
+    mdl = buildM_Zt(instance,"FO", 18)
 
-    rslt_rf = FixAndOptimize_row(mdl, ssy, ssz, wSize, step, instance, 60, mtn_row)
+    rslt_rf = FixAndOptimize_column(mdl, ssy, ssz, wSize, step, instance, 60)
 end    
 
 #Les informations necessaires 
@@ -207,11 +205,11 @@ for p in list_p
             write(file, "\nRELAX AND FIX")
             =#
             milp_limit = 360.0
-            rfmodel = buildM(instance_dict,"RF", milp_limit)
+            rfmodel = buildM_Zt(instance_dict,"RF", milp_limit)
             time_limit = 3600
 
             begin_time = time()
-            result_rf = RelaxAndFix_row(rfmodel, rfSize, rfStep, instance_dict, time_limit, mtn_row)
+            result_rf = RelaxAndFix_column(rfmodel, rfSize, rfStep, instance_dict, time_limit)
             rf_timeElapsed = round(time() - begin_time, digits = 4)
 
             sx = result_rf["sx"]
@@ -232,7 +230,7 @@ for p in list_p
             println("FIX AND OPTIMIZE ")
             write(file, "\nFIX AND OPTIMIZE")
             =#
-            fomodel = buildM(instance_dict,"FO", milp_limit)
+            fomodel = buildM_Zt(instance_dict,"FO", milp_limit)
             if rf_timeElapsed < 3600
                 time_limit = 7200 - rf_timeElapsed
             end 
@@ -242,7 +240,7 @@ for p in list_p
             fo_obj = 0
             fo_gap = 0
             while fo_timeElapsed < time_limit && counter <=1
-                result_fo = FixAndOptimize_row(fomodel, sy, sz, foSize, foStep, instance_dict, time_limit, mtn_row)
+                result_fo = FixAndOptimize_column(fomodel, sy, sz, foSize, foStep, instance_dict, time_limit)
                 fo_timeElapsed += round(time() - begin_time, digits = 4)
                 sx = result_fo["sx"]
                 sy = result_fo["sy"]

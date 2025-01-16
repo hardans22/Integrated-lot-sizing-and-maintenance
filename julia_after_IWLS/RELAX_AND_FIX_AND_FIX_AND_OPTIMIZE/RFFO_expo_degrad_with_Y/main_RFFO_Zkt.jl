@@ -4,9 +4,9 @@ using PyCall, Statistics, DataFrames, XLSX, JSON
 pushfirst!(PyVector(pyimport("sys")."path"), "../")
 init  = pyimport("__init__")
 
-include("RF_FO_plant_Zkt.jl")
-#include("RF_FO_Zkt.jl")
-include("get_milp_obj_values.jl")
+include("../RFFO_plant_Zkt.jl")
+include("buildM_plant.jl")
+include("../get_milp_obj_values.jl")
 
 option_instance = ""
 alpha = 0.7
@@ -16,7 +16,6 @@ model_type = "PLANT_Zkt"
 
 cost_config = ARGS[1]
 alpha = parse(Float64, ARGS[2])
-
 
 
 if cost_config == "config1"
@@ -79,13 +78,13 @@ for version in 1:2
     wSize = 3
     step = 1
 
-    model = buildM(instance,"RF", 18)
+    model = buildM_Zkt(instance,"RF", 18)
 
     rslt = RelaxAndFix_column(model, wSize, step, instance, 60)
     
     ssy = rslt["sy"]
     ssz = rslt["sz"]
-    mdl = buildM(instance,"FO", 18)
+    mdl = buildM_Zkt(instance,"FO", 18)
 
     rslt_rf = FixAndOptimize_column(mdl, ssy, ssz, wSize, step, instance, 60)
 end    
@@ -206,7 +205,7 @@ for p in list_p
             write(file, "\nRELAX AND FIX")
             =#
             milp_limit = 360.0
-            rfmodel = buildM(instance_dict,"RF", milp_limit)
+            rfmodel = buildM_Zkt(instance_dict,"RF", milp_limit)
             time_limit = 3600
 
             begin_time = time()
@@ -231,7 +230,7 @@ for p in list_p
             println("FIX AND OPTIMIZE ")
             write(file, "\nFIX AND OPTIMIZE")
             =#
-            fomodel = buildM(instance_dict,"FO", milp_limit)
+            fomodel = buildM_Zkt(instance_dict,"FO", milp_limit)
             if rf_timeElapsed < 3600
                 time_limit = 7200 - rf_timeElapsed
             end 

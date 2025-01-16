@@ -4,19 +4,17 @@ using PyCall, Statistics, DataFrames, XLSX, JSON
 pushfirst!(PyVector(pyimport("sys")."path"), "../")
 init  = pyimport("__init__")
 
-include("RF_FO_plant_Zkt.jl")
-#include("RF_FO_Zkt.jl")
-include("get_milp_obj_values.jl")
+include("../RFFO_plant_Zkt.jl")
+include("buildM_plant.jl")
+include("../get_milp_obj_values.jl")
 
 option_instance = ""
-alpha = 0.7
 ChangeOutputFiles = true
 cost_config = "config2"
 model_type = "PLANT_Zkt"
 
 cost_config = ARGS[1]
-alpha = parse(Float64, ARGS[2])
-
+beta = parse(Float64, ARGS[2])
 
 
 if cost_config == "config1"
@@ -27,12 +25,12 @@ elseif cost_config == "config3"
     first_fold = "/MTN-COST-CONFIG-3"
 end 
 
-if alpha == 0.7
-    second_fold = "/Outputs_alpha_0.7/"
-elseif alpha == 0.8
-    second_fold = "/Outputs_alpha_0.8/"
-elseif alpha == 0.9
-    second_fold = "/Outputs_alpha_0.9/"
+if beta == 0.05
+    second_fold = "/Outputs_beta_0.05/"
+elseif beta == 0.10
+    second_fold = "/Outputs_beta_0.10/"
+elseif beta == 0.15
+    second_fold = "/Outputs_beta_0.15/"
 end 
 
 Outputs_fold = first_fold*second_fold
@@ -58,7 +56,7 @@ if ChangeOutputFiles
     elseif model_type == "PLANT_Zkt"
         write(file, "\nRFFO AVEC MODEL FACILITY LOCATION ZKT ")
     end
-    write(file, "\nalpha = "*string(alpha))
+    write(file, "\nBETA = "*string(beta))
 end 
 
 #println("\nEssai pour compilation")
@@ -79,13 +77,13 @@ for version in 1:2
     wSize = 3
     step = 1
 
-    model = buildM(instance,"RF", 18)
+    model = buildM_Zkt(instance,"RF", 18)
 
     rslt = RelaxAndFix_column(model, wSize, step, instance, 60)
     
     ssy = rslt["sy"]
     ssz = rslt["sz"]
-    mdl = buildM(instance,"FO", 18)
+    mdl = buildM_Zkt(instance,"FO", 18)
 
     rslt_rf = FixAndOptimize_column(mdl, ssy, ssz, wSize, step, instance, 60)
 end    
@@ -192,12 +190,11 @@ for p in list_p
             instance_dict["T"] = 1:t;
             instance_dict["t"] = t
             instance_dict["p"] = p 
-            instance_dict["alpha"] = alpha
             if cost_config == "config2"
                 temp = instance_dict["mtn_cost"]
                 instance_dict["mtn_cost"] = [temp[l]*p for l in 1:t]
             end
-            #alpha = instance_dict["alpha"]
+            #beta = instance_dict["beta"]
             C_max = instance_dict["C_max"]
             mtn_cost = instance_dict["mtn_cost"]
             set_up_cost = instance_dict["set_up_cost"]
@@ -206,7 +203,7 @@ for p in list_p
             write(file, "\nRELAX AND FIX")
             =#
             milp_limit = 360.0
-            rfmodel = buildM(instance_dict,"RF", milp_limit)
+            rfmodel = buildM_Zkt(instance_dict,"RF", milp_limit)
             time_limit = 3600
 
             begin_time = time()
@@ -231,7 +228,7 @@ for p in list_p
             println("FIX AND OPTIMIZE ")
             write(file, "\nFIX AND OPTIMIZE")
             =#
-            fomodel = buildM(instance_dict,"FO", milp_limit)
+            fomodel = buildM_Zkt(instance_dict,"FO", milp_limit)
             if rf_timeElapsed < 3600
                 time_limit = 7200 - rf_timeElapsed
             end 
