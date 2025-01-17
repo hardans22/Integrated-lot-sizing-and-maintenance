@@ -168,7 +168,7 @@ function RelaxAndFix_column(mdl, rfSize, step, instance_dict, time_limit)
         timeElapsed = time() - begin_time
 
         if (all(isinteger, sy) && all(isinteger, sz)) || timeElapsed >= time_limit
-            return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc)
+            return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "iterations" => iter)
         end
     end
 end
@@ -289,7 +289,7 @@ function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, t
     #println("windowType = ", windowType)
     sol_z_window = [(k,t) for t in T for k in 1:t]
     sol_y_window = [(i,j) for i in 1:p, j in T]
-    curseur = 1
+    curseur = 0
     y_window = [(i,j) for i in 1:p for j in 1:foSize]
     y_mip = y_window
     y_fix = [elt for elt in sol_y_window if !(elt in y_window)]
@@ -302,13 +302,14 @@ function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, t
         iter+=1
         #=
         println("\t-------------------Itération ", iter, "--------------------")
-        println("y_window : ", length(y_window))
-        println("y_fix : ", length(y_fix))
-        println("y_mip : ", length(y_mip))
         
         println("\nz_window : ", z_window)
         println("\nz_fix : ", z_fix)
         println("\nz_mip : ", z_mip)
+
+        println("\ny_window : ", y_window)
+        println("\ny_fix : ", y_fix)
+        println("\ny_mip : ", y_mip)
         =#
         result = solve_model(mdl, y_fix, y_mip, z_fix, z_mip, sy, sz,  rf_or_fo)
         sy = result["sy"]
@@ -320,12 +321,12 @@ function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, t
         curseur += floor(Int64, step)
 
         if curseur + foSize <= len_T
-            z_window = [(k,t) for t in curseur:curseur + foSize for k in 1:t]
-            y_window = [(i,j) for i in 1:p for j in curseur:curseur + foSize]
+            z_window = [(k,t) for t in curseur+1:curseur + foSize for k in 1:t]
+            y_window = [(i,j) for i in 1:p for j in curseur+1:curseur + foSize]
         else
-            z_window = [(k,t) for t in curseur:len_T for k in 1:t]
-            y_window = [(i,j) for i in 1:p for j in curseur:len_T]
-            curseur = len_T
+            z_window = [(k,t) for t in curseur+1:len_T for k in 1:t]
+            y_window = [(i,j) for i in 1:p for j in curseur+1:len_T]
+            #curseur = len_T
         end
 
         z_mip = z_window
@@ -339,12 +340,12 @@ function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, t
         #println("\tObjectif : ", obj)
         timeElapsed = time() - begin_time
         
-        if curseur == len_T || timeElapsed >= time_limit
+        if curseur >= len_T || timeElapsed >= time_limit
             break
         end 
     end
 
-    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc)
+    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "iterations" => iter)
 end 
 
 

@@ -364,15 +364,16 @@ function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, t
 
     while true
         iter+=1
+        #=
         println("\t-------------------Itération ", iter, "--------------------")
         println("curseur = ", curseur)
         
         println("\nwindow : ", window)
         println("\nw_fix : ", w_fix)
         println("\nw_mip : ", w_mip)
-              
+        =#    
         result = solve_model(mdl, w_fix, w_mip, sy, sz, rf_or_fo)
-        println("SOLVE")
+        #println("SOLVE")
         sy = result["sy"]
         sz = result["sz"]
         sc = result["sc"]
@@ -380,7 +381,7 @@ function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, t
         #display(sy)
         
         curseur += floor(Int64, step)
-        println("curseur = ", curseur)
+        #println("curseur = ", curseur)
         if curseur + foSize <= t
             window = [(i,j) for i in 1:p+1 for j in curseur+1:curseur + foSize]
         else

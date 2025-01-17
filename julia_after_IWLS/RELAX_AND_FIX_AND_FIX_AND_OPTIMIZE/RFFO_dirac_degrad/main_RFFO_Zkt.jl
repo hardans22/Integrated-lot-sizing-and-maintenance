@@ -112,16 +112,16 @@ end
 all_milp_obj = get_milp_obj_values(f_path)
 
 
-rf_all_size = Dict("5" => 2, "10" =>3, "25" => 4)
+rf_all_size = Dict("5" => 2, "10" =>3, "25" => 6)
         
-rf_all_step = Dict("5" => 1, "10" =>1, "25" => 1)
+rf_all_step = Dict("5" => 1, "10" =>1, "25" => 3)
 
-fo_all_size = Dict("5" => 3, "10" =>5, "25" => 8)
+fo_all_size = Dict("5" => 3, "10" =>5, "25" => 10)
         
-fo_all_step = Dict("5" => 1, "10" =>2, "25" => 2)
+fo_all_step = Dict("5" => 1, "10" =>1, "25" => 3)
 
-list_p = [5, 20, 50, 100] 
-list_t = [5, 10]
+list_p = [20] 
+list_t = [25]
 group_instances = []
 means_rf_obj = []
 means_rf_gap = []
@@ -229,6 +229,8 @@ for p in list_p
             sy = result_rf["sy"]
             sz = result_rf["sz"]
             sc = result_rf["sc"]
+            iterations = result_rf["iterations"]
+            println("\t\t Iterations  = ", iterations)
             if model_type == "INITIAL_Zkt"
                 sI = result_rf["sI"]
             end
@@ -259,6 +261,9 @@ for p in list_p
                 sy = result_fo["sy"]
                 sz = result_fo["sz"]
                 sc = result_fo["sc"]
+                iterations = result_fo["iterations"]
+                println("\t\t Iterations  = ", iterations)
+
                 if model_type == "INITIAL_Zkt"
                     sI = result_rf["sI"]
                 end
