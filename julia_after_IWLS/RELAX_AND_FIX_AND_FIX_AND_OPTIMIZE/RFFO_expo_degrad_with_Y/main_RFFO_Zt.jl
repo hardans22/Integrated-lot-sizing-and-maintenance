@@ -197,6 +197,11 @@ for p in list_p
                 temp = instance_dict["mtn_cost"]
                 instance_dict["mtn_cost"] = [temp[l]*p for l in 1:t]
             end
+            if cost_config == "config3"
+                temp = instance_dict["mtn_cost"]
+                instance_dict["mtn_cost"] = [temp[l]*(p/2) for l in 1:t]
+            end
+            
             #alpha = instance_dict["alpha"]
             C_max = instance_dict["C_max"]
             mtn_cost = instance_dict["mtn_cost"]

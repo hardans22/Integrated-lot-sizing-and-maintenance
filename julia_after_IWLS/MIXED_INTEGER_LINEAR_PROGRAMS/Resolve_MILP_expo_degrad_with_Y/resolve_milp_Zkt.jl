@@ -12,7 +12,7 @@ option_instance = ""
 nbr_thread = 1
 silent = true
 #cost_config = "config1"
-ChangeOutputFiles = true
+ChangeOutputFiles = false
 model_type = "PLANT_Zkt"
 
 
@@ -103,7 +103,7 @@ else
 end
 
 list_p = [nbr_p]
-list_t = [5, 10]
+list_t = [5, 10, 25]
 group_instances = []
 means_obj = []
 means_gap = []
@@ -190,10 +190,10 @@ for p in list_p
             z = result["z"]
             y = result["y"]
             Y = result["Y"]
+            println("Y = ", Y)
 
             #=
             println("y = ", y)
-            println("Y = ", Y)
             println("c = ", c)
             println("z = ", [z[l,l] for l in T])
             

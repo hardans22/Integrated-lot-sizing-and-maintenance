@@ -113,13 +113,13 @@ end
 all_milp_obj = get_milp_obj_values(f_path)
 
 
-rf_all_size = Dict("5" => 2, "10" =>3, "25" => 6)
+rf_all_size = Dict("5" => 2, "10" => 3, "25" => 6)
         
-rf_all_step = Dict("5" => 1, "10" =>1, "25" => 3)
+rf_all_step = Dict("5" => 1, "10" => 1, "25" => 3)
 
-fo_all_size = Dict("5" => 3, "10" =>5, "25" => 10)
+fo_all_size = Dict("5" => 3, "10" => 5, "25" => 10)
         
-fo_all_step = Dict("5" => 1, "10" =>1, "25" => 3)
+fo_all_step = Dict("5" => 1, "10" => 2, "25" => 4)
 
 list_p = [20] 
 list_t = [10]
@@ -207,6 +207,10 @@ for p in list_p
                 temp = instance_dict["mtn_cost"]
                 instance_dict["mtn_cost"] = [temp[l]*p for l in 1:t]
             end
+            if cost_config == "config3"
+                temp = instance_dict["mtn_cost"]
+                instance_dict["mtn_cost"] = [temp[l]*(p/2) for l in 1:t]
+            end
             C_max = instance_dict["C_max"]
             mtn_cost = instance_dict["mtn_cost"]
             set_up_cost = instance_dict["set_up_cost"]
@@ -227,15 +231,15 @@ for p in list_p
             sz = result_rf["sz"]
             sc = result_rf["sc"]
             iterations = result_rf["iterations"]
-            println("\t\t Iterations  = ", iterations)
+            #println("\t\t Iterations  = ", iterations)
             if model_type == "INITIAL_Zt"
                 sI = result_rf["sI"]
             end
             rf_obj = round(result_rf["obj"], digits = 2)
-            #=
-            println("Objectif = ", rf_obj)
+            rf_gap = round((rf_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
+           
             write(file, "\nObjectif = "*string(rf_obj))
-            =#
+        
             push!(rfObjectifs, rf_obj)
             push!(rf_times, rf_timeElapsed)
             
@@ -247,34 +251,28 @@ for p in list_p
                 time_limit = 7200 - rf_timeElapsed
             end 
             begin_time = time()
-            fo_timeElapsed = 0
-            counter = 1
-            fo_obj = 0
-            fo_gap = 0
-            while fo_timeElapsed < time_limit && counter <=1
-                result_fo = FixAndOptimize_column(fomodel, sy, sz, foSize, foStep, instance_dict, time_limit)
-                fo_timeElapsed += round(time() - begin_time, digits = 4)
-                sx = result_fo["sx"]
-                sy = result_fo["sy"]
-                sz = result_fo["sz"]
-                sc = result_fo["sc"]
+            
+            result_fo = FixAndOptimize_column(fomodel, sy, sz, foSize, foStep, instance_dict, time_limit)
+            fo_timeElapsed = round(time() - begin_time, digits = 4)
+            sx = result_fo["sx"]
+            sy = result_fo["sy"]
+            sz = result_fo["sz"]
+            sc = result_fo["sc"]
 
-                iterations = result_fo["iterations"]
-                println("\t\t Iterations  = ", iterations)
-                if model_type == "INITIAL_Zt"
-                    sI = result_rf["sI"]
-                end
-                fo_obj = round(result_fo["obj"], digits  = 2)
-                #=
-                println("Objectif = ", fo_obj)
-                write(file, "\nObjectif = "*string(fo_obj))
-                println("Feasibility of solution : ", verify_solution(sx, sI, sy, sz, sc, instance_dict))
-                write(file, "\nFeasibility of solution : "*string(verify_solution(sx, sI, sy, sz, sc, instance_dict)))
-                =#
-                fo_gap = round((fo_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
-                counter += 1
+            iterations = result_fo["iterations"]
+            #println("\t\t Iterations  = ", iterations)
+            if model_type == "INITIAL_Zt"
+                sI = result_rf["sI"]
             end
-            rf_gap = round((rf_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
+            fo_obj = round(result_fo["obj"], digits  = 2)
+            #=
+            println("Objectif = ", fo_obj)
+            write(file, "\nObjectif = "*string(fo_obj))
+            println("Feasibility of solution : ", verify_solution(sx, sI, sy, sz, sc, instance_dict))
+            write(file, "\nFeasibility of solution : "*string(verify_solution(sx, sI, sy, sz, sc, instance_dict)))
+            =#
+            fo_gap = round((fo_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
+            
             push!(foObjectifs, fo_obj)
             push!(fo_times, fo_timeElapsed)     
             rf_gap = round((rf_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)

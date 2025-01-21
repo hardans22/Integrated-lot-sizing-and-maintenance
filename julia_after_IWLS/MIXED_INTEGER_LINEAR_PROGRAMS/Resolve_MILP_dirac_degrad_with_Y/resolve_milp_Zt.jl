@@ -12,7 +12,7 @@ include("model_plant.jl")
 option_instance = ""
 nbr_thread = 1
 silent = true
-ChangeOutputFiles = true
+ChangeOutputFiles = false
 
 model_type = "PLANT_Zt"
 
@@ -115,7 +115,7 @@ else
 end
 
 list_p = [nbr_p]
-list_t = [5, 10]
+list_t = [5, 10, 25]
 group_instances = []
 means_obj = []
 means_gap = []
@@ -166,7 +166,7 @@ for p in list_p
         instance = string(p)*"_"*string(t)
         push!(group_instances, instance)
 
-        for version in 1:10
+        for version in 1:1
             push!(list_instances, instance*"_"*string(version))
             #write(file, "\n----------------------------INSTANCE "*string(version)*"------------------------------------\n")
             if option_instance == "ABC"

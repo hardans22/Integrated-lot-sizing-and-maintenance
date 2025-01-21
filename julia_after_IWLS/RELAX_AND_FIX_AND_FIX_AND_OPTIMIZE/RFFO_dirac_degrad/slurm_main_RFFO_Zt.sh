@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=10G
-#SBATCH --time=48:00:00
-#SBATCH --array=1-9
+#SBATCH --mem=2G
+#SBATCH --time=24:00:00
+#SBATCH --array=1-27
 #SBATCH --output=arrayjob_%A_%a.out
 #SBATCH --partition=optimum
 
@@ -15,14 +15,17 @@
 i=1
 for config in config1 config2 config3
 do
-    for alpha in 0.7 0.8 0.9
+    for gamma in 2 3 5
     do
-    if [ $SLURM_ARRAY_TASK_ID -eq $i ]
-    then
-        module load julia
-        module load gurobi
-        /usr/bin/time -v julia /home/danhar/Documents/julia_after_IWLS/RFFO_expo_degrad/main_RFFO_Zt.jl $config $alpha
-    fi
-    (( i = $i +1 ))
+        for delta in 0.1 0.3 0.5 
+        do
+            if [ $SLURM_ARRAY_TASK_ID -eq $i ]
+            then
+                module load julia
+                module load gurobi
+                /usr/bin/time -v julia /home/danhar/Documents/julia_after_IWLS/RELAX_AND_FIX_AND_FIX_AND_OPTIMIZE/RFFO_dirac_degrad/main_RFFO_Zt.jl $config $gamma $delta
+            fi
+            (( i = $i +1 ))
+        done
     done
 done

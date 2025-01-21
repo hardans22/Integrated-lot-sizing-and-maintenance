@@ -4,8 +4,31 @@ GAMMA = 2
 DELTA = 0.1
 -------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
 p = 20
-t = 25
-rfSize = 5
+t = 10
+rfSize = 3
 rfStep = 1
-foSize = 10
-foStep = 3
+foSize = 5
+foStep = 2
+Objectif = 103255.0
+Objectif = 104494.0
+Objectif = 107562.0
+Objectif = 114317.0
+Objectif = 105949.0
+Objectif = 106811.0
+Objectif = 110620.0
+Objectif = 105885.0
+Objectif = 102123.0
+Objectif = 106575.0
+
+--------------------RESULTATS--------------------
+Moyenne des objectifs pour le relax-and-fix = 106759.1
+Moyenne des gaps pour le relax-and-fix = 1.25
+Moyenne des temps pour le relax-and-fix = 0.8257
+Les objectifs avec RF :  Any[103255.0, 104494.0, 107562.0, 114317.0, 105949.0, 106811.0, 110620.0, 105885.0, 102123.0, 106575.0]
+
+
+Moyenne des objectifs pour le fix-and-optimize = 105951.8
+Moyenne des temps pour le fix-and-optimize = 0.4575
+Moyenne des gaps pour le fix-and-optimize = 0.49
+Les objectifs avec FO :  Any[102698.0, 104494.0, 106176.0, 113749.0, 105121.0, 106811.0, 107219.0, 104804.0, 102064.0, 106382.0]
+Temps total = 1.2832

@@ -78,7 +78,7 @@ function model_mip_zt(instance_dict, nbr_thread, silent, beta)
     @variable(model, 0 <= c[T])
     @variable(model, 0 <= y[P,T] <= 1, Bin)
     @variable(model, 0 <= z[T] <=1, Bin)
-    @variable(model, 0 <= Y[T] <=1n)
+    @variable(model, 0 <= Y[T] <=1)
         
     
     @constraint(model, c1[i in P, t in T], sum(x[i,k,t] for k in 1:t) == demand[i,t])

@@ -19,7 +19,7 @@ function model_mip_zkt(instance_dict, nbr_thread, silent, gamma, delta)
     @variable(model, 0 <= c[T])
     @variable(model, 0 <= y[P,T] <= 1, Bin)
     @variable(model, 0 <= z[k in T, t in k:len_T] <=1, Bin)
-    @variable(model, 0 <= Y[T] <=1)
+    @variable(model, 0 <= Y[T] <=1, Bin)
 
     
     @constraint(model, c1[i in P, t in T], sum(x[i,k,t] for k in 1:t) == demand[i,t])
@@ -79,7 +79,7 @@ function model_mip_zt(instance_dict, nbr_thread, silent, gamma, delta)
     @variable(model, 0 <= c[T])
     @variable(model, 0 <= y[P,T] <= 1, Bin)
     @variable(model, 0 <= z[T] <=1, Bin)
-    @variable(model, 0 <= Y[T] <=1)
+    @variable(model, 0 <= Y[T] <=1, Bin)
         
     
     @constraint(model, c1[i in P, t in T], sum(x[i,k,t] for k in 1:t) == demand[i,t])
