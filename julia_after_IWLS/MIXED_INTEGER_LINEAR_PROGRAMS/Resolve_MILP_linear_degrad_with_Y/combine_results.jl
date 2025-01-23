@@ -63,7 +63,7 @@ function remove_file(file_path)
     end
 end
 
-for first_fold in ["./MTN-COST-CONFIG-1/", "./MTN-COST-CONFIG-2/", "./MTN-COST-CONFIG-3/"]
+for first_fold in ["./Y_variable_is_binary/MTN-COST-CONFIG-1/", "./Y_variable_is_binary/MTN-COST-CONFIG-2/", "./Y_variable_is_binary/MTN-COST-CONFIG-3/"]
     for second_fold in ["Outputs_beta_0.05/", "Outputs_beta_0.10/", "Outputs_beta_0.15/"]
             
         nbr_opt_correction(first_fold*second_fold*"Items_5/all_instances_result_plant_Zkt_1_thread.xlsx", first_fold*second_fold*"Items_5/result_plant_Zkt_1_thread.xlsx")

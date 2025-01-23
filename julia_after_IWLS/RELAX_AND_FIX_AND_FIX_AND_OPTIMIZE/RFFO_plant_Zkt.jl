@@ -80,7 +80,7 @@ function solve_model(model, y_fix, y_mip, z_fix, z_mip, sy, sz, rf_or_fo)
 end
 
 
-function RelaxAndFix_column(mdl, rfSize, step, instance_dict, time_limit)
+function RelaxAndFix_column(mdl, rfSize, step, instance_dict)
     #=
         PARCOURS EN COLONNE PAR BLOC
         mdl = modèle crée 
@@ -103,7 +103,8 @@ function RelaxAndFix_column(mdl, rfSize, step, instance_dict, time_limit)
     z = mdl[:z]
     sy = JuMP.value.(y)
     sz = JuMP.value.(z)
-    #display(sy)
+    sx, sc = [], []
+    obj = 0
 
     curseur = 1 #curseur est comme un pointeur sur l'évolution dans la matrice des variables
     #step = overlap*rfSize
@@ -165,12 +166,14 @@ function RelaxAndFix_column(mdl, rfSize, step, instance_dict, time_limit)
         obj = result["obj"]
         sx = result["sx"]
         #println("Objectif : ", obj)
-        timeElapsed = time() - begin_time
 
-        if (all(isinteger, sy) && all(isinteger, sz)) || timeElapsed >= time_limit
-            return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "iterations" => iter)
+        if (all(isinteger, sy) && all(isinteger, sz))
+            break
         end
     end
+    timeElapsed = round(time() - begin_time, digits = 4)
+    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "time" => timeElapsed, "iterations" => iter)
+
 end
 
 
@@ -269,7 +272,7 @@ end
 
 
 
-function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, time_limit)
+function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict)
     begin_time = time()
     len_T = instance_dict["t"]
     T = instance_dict["T"]
@@ -338,14 +341,13 @@ function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, t
         obj = result["obj"]
         sx = result["sx"]
         #println("\tObjectif : ", obj)
-        timeElapsed = time() - begin_time
         
-        if curseur >= len_T || timeElapsed >= time_limit
+        if curseur >= len_T
             break
         end 
     end
-
-    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "iterations" => iter)
+    timeElapsed = round(time() - begin_time, digits = 4)
+    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "time" => timeElapsed, "iterations" => iter)
 end 
 
 

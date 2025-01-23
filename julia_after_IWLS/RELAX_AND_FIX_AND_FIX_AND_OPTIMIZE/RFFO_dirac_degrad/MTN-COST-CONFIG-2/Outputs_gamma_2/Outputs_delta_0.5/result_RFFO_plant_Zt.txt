@@ -3,9 +3,102 @@ RFFO AVEC MODEL FACILITY LOCATION ZT
 GAMMA = 2
 DELTA = 0.5
 -------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
-p = 5
-t = 5
-rfSize = 2
+p = 20
+t = 10
+rfSize = 3
 rfStep = 1
-foSize = 3
-foStep = 1
+foSize = 5
+foStep = 2
+
+	--------------------INSTANCE 1------------------------
+		RELAX AND FIX
+		Iterations = 8
+		Objectif = 87049.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 87049.0
+
+	--------------------INSTANCE 2------------------------
+		RELAX AND FIX
+		Iterations = 8
+		Objectif = 86208.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 86168.0
+
+	--------------------INSTANCE 3------------------------
+		RELAX AND FIX
+		Iterations = 8
+		Objectif = 84360.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 84360.0
+
+	--------------------INSTANCE 4------------------------
+		RELAX AND FIX
+		Iterations = 8
+		Objectif = 95336.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 95336.0
+
+	--------------------INSTANCE 5------------------------
+		RELAX AND FIX
+		Iterations = 7
+		Objectif = 93541.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 93472.0
+
+	--------------------INSTANCE 6------------------------
+		RELAX AND FIX
+		Iterations = 8
+		Objectif = 91178.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 91152.0
+
+	--------------------INSTANCE 7------------------------
+		RELAX AND FIX
+		Iterations = 8
+		Objectif = 86514.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 86514.0
+
+	--------------------INSTANCE 8------------------------
+		RELAX AND FIX
+		Iterations = 5
+		Objectif = 86540.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 86540.0
+
+	--------------------INSTANCE 9------------------------
+		RELAX AND FIX
+		Iterations = 5
+		Objectif = 87723.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 87723.0
+
+	--------------------INSTANCE 10------------------------
+		RELAX AND FIX
+		Iterations = 8
+		Objectif = 93276.0
+	FIX AND OPTIMIZE
+		Iterations = 5
+		Objectif = 93276.0
+
+--------------------RESULTATS--------------------
+Moyenne des objectifs pour le relax-and-fix = 89172.5
+Moyenne des gaps pour le relax-and-fix = 0.1
+Moyenne des temps pour le relax-and-fix = 0.6389
+Les objectifs avec RF :  Any[87049.0, 86208.0, 84360.0, 95336.0, 93541.0, 91178.0, 86514.0, 86540.0, 87723.0, 93276.0]
+
+
+Moyenne des objectifs pour le fix-and-optimize = 89159.0
+Moyenne des temps pour le fix-and-optimize = 0.4803
+Moyenne des gaps pour le fix-and-optimize = 0.08
+Les objectifs avec FO :  Any[87049.0, 86168.0, 84360.0, 95336.0, 93472.0, 91152.0, 86514.0, 86540.0, 87723.0, 93276.0]
+Temps total = 1.1192

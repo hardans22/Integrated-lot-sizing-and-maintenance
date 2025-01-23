@@ -77,7 +77,7 @@ function solve_model(model, w_fix, w_mip, sy, sz, rf_or_fo, mtn_row = 1)
 end
 
 
-function RelaxAndFix_column(mdl, rfSize, step, instance_dict, time_limit)
+function RelaxAndFix_column(mdl, rfSize, step, instance_dict)
     #=
         PARCOURS EN COLONNE PAR BLOC
         mdl = modèle crée 
@@ -96,7 +96,8 @@ function RelaxAndFix_column(mdl, rfSize, step, instance_dict, time_limit)
     z = mdl[:z]
     sy = JuMP.value.(y)
     sz = JuMP.value.(z)
-
+    sx, sc = [], []
+    obj = 0
     curseur = 1 #curseur est comme un pointeur sur l'évolution dans la matrice des variables
     
     window = [(i,j) for i in 1:p+1 for j in 1:rfSize] #Initialisation de window
@@ -135,12 +136,13 @@ function RelaxAndFix_column(mdl, rfSize, step, instance_dict, time_limit)
         obj = result["obj"]
         sx = result["sx"]
         #println("Objectif : ", obj)
-        timeElapsed = time() - begin_time
         
-        if (all(isinteger, sy) && all(isinteger, sz)) || timeElapsed >= time_limit
-            return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "iterations" => iter)
+        if (all(isinteger, sy) && all(isinteger, sz))
+            break
         end
     end
+    timeElapsed = round(time() - begin_time, digits = 4)
+    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "time" => timeElapsed, "iterations" => iter)
     
 
 end
@@ -330,7 +332,7 @@ function RelaxAndFix_staircase(mdl, rfSize, step, instance_dict)
 end
 
 
-function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, time_limit)
+function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict)
     #=
         PARCOURS EN COLONNE PAR BLOC
         mdl = modèle crée 
@@ -345,8 +347,7 @@ function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, t
     #display(sol_y)
     sy = sol_y
     sz = sol_z
-    sc = []
-    sx, sI = [], []
+    sx, sc = [], []
     obj = 0
     
     #step = overlap*foSize
@@ -395,15 +396,13 @@ function FixAndOptimize_column(mdl, sol_y, sol_z, foSize, step, instance_dict, t
         obj = result["obj"]
         sx = result["sx"]
         #println("\tObjectif : ", obj)
-        timeElapsed = time() - begin_time
-
-        if curseur >= t || timeElapsed >= time_limit
+        if curseur >= t
             break
         end 
-        
     end
 
-    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "iterations" => iter)
+    timeElapsed = round(time() - begin_time, digits = 4)
+    return Dict("obj" => obj, "sx" => sx, "sy" => sy, "sz" => sz, "sc" => sc, "time" => timeElapsed, "iterations" => iter)
 end 
 
 

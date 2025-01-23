@@ -1,7 +1,7 @@
 using JuMP, Gurobi, LinearAlgebra
 
 
-function buildM_Zt(instance_dict, rf_or_fo, milp_limit)
+function buildM_Zt(instance_dict, rf_or_fo, milp_limit, degrad_coef)
     #=
         Construction d'un modèle qui est 
         réutilisé dans la suite. Il existe 
@@ -16,9 +16,9 @@ function buildM_Zt(instance_dict, rf_or_fo, milp_limit)
     holding_cost = instance_dict["holding_cost"] #Matrice des coûts de stackoge par item et par période
     set_up_cost = instance_dict["set_up_cost"] #Matrice des mise en route par item et par période
     mtn_cost = instance_dict["mtn_cost"] #Matrice des coûts de maintenance par période
-    alpha = instance_dict["alpha"]  #Coefficient de réduction de  capacité 
     C_max = instance_dict["C_max"]  #Capacité maximale de la machine
-
+    alpha = degrad_coef["alpha"]
+    
     model = Model(optimizer_with_attributes(Gurobi.Optimizer, "Threads" => 1))
     #model = Model(CPLEX.Optimizer)
     #set_optimizer_attribute(model, "CPXPARAM_Threads", 1)
@@ -57,7 +57,7 @@ function buildM_Zt(instance_dict, rf_or_fo, milp_limit)
 end
 
 
-function buildM_Zkt(instance_dict,rf_or_fo, milp_limit)
+function buildM_Zkt(instance_dict,rf_or_fo, milp_limit, degrad_coef)
     #=
         Construction d'un modèle qui est 
         réutilisé dans la suite. Il existe 
@@ -73,9 +73,9 @@ function buildM_Zkt(instance_dict,rf_or_fo, milp_limit)
     holding_cost = instance_dict["holding_cost"] #Matrice des coûts de stackoge par item et par période
     set_up_cost = instance_dict["set_up_cost"] #Matrice des mise en route par item et par période
     mtn_cost = instance_dict["mtn_cost"] #Matrice des coûts de maintenance par période
-    alpha = instance_dict["alpha"]  #Coefficient de réduction de  capacité 
     C_max = instance_dict["C_max"]  #Capacité maximale de la machine
-
+    alpha = degrad_coef["alpha"]
+    
     model = Model(optimizer_with_attributes(Gurobi.Optimizer, "Threads" => 1))
     #model = Model(CPLEX.Optimizer)
     #set_optimizer_attribute(model, "CPXPARAM_Threads", 1)
