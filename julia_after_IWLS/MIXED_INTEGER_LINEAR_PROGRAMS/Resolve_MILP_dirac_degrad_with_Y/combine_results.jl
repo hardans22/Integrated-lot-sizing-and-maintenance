@@ -63,7 +63,7 @@ function remove_file(file_path)
     end
 end
 
-for first_fold in ["./MTN-COST-CONFIG-1/", "./MTN-COST-CONFIG-2/", "./MTN-COST-CONFIG-3/"]
+for first_fold in ["./Y_variable_is_binary/MTN-COST-CONFIG-1/", "./Y_variable_is_binary/MTN-COST-CONFIG-2/", "./Y_variable_is_binary/MTN-COST-CONFIG-3/"]
     for second_fold in ["Outputs_gamma_2/", "Outputs_gamma_3/", "Outputs_gamma_5/"]
         for third_fold in ["Outputs_delta_0.1/", "Outputs_delta_0.3/", "Outputs_delta_0.5/"]
             

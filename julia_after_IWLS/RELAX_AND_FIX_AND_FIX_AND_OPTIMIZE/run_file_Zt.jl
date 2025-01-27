@@ -47,8 +47,8 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
             
     fo_all_step = Dict("5" => 1, "10" => 2, "25" => 4)
 
-    list_p = [5, 20, 50, 100] 
-    list_t = [5, 10, 25]
+    list_p = [100] 
+    list_t = [25]
     group_instances = []
     means_rf_obj = []
     means_rf_gap = []
@@ -142,7 +142,7 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
                 println("\tRELAX AND FIX ")
                 write(Output_file, "\n\tRELAX AND FIX")
             
-                rf_milp_limit = 180.0
+                rf_milp_limit = 300.0
                 rfmodel = buildM_Zt(instance_dict,"RF", rf_milp_limit, degrad_coef)
 
                 result_rf = RelaxAndFix_column(rfmodel, rfSize, rfStep, instance_dict)
@@ -167,7 +167,7 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
                 println("\tFIX AND OPTIMIZE ")
                 write(Output_file, "\n\tFIX AND OPTIMIZE")
                 
-                fo_milp_limit = 300.0
+                fo_milp_limit = 600.0
                 fomodel = buildM_Zt(instance_dict,"FO", fo_milp_limit, degrad_coef)
                 
                 result_fo = FixAndOptimize_column(fomodel, sy, sz, foSize, foStep, instance_dict)

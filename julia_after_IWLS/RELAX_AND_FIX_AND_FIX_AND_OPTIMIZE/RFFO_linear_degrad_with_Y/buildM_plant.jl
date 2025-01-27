@@ -27,7 +27,7 @@ function buildM_Zt(instance_dict, rf_or_fo, milp_limit, degrad_coef)
 
     model[:x] = @variable(model, 0 <= x[i in P, k in T, t in k:len_T])
     model[:c] = @variable(model, 0 <= c[T])
-    model[:Y] = @variable(model, 0 <= Y[T] <=1)
+    model[:Y] = @variable(model, 0 <= Y[T] <=1, Bin)
 
     if rf_or_fo == "RF"
         model[:y] = @variable(model, 0 <= y[P,T] <= 1)
@@ -88,7 +88,7 @@ function buildM_Zkt(instance_dict,rf_or_fo, milp_limit, degrad_coef)
     #Les variables
     model[:x] = @variable(model, 0 <= x[i in P, k in T, t in k:len_T])
     model[:c] = @variable(model, 0 <= c[T])
-    model[:Y] = @variable(model, 0 <= Y[T] <=1)
+    model[:Y] = @variable(model, 0 <= Y[T] <=1, Bin)
 
     if rf_or_fo == "RF"
         model[:y] = @variable(model, 0 <= y[P,T] <= 1)
