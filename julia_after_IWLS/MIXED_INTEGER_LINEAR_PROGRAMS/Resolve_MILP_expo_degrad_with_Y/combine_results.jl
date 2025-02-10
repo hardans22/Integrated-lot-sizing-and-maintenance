@@ -65,7 +65,7 @@ end
 
 for first_fold in ["./Y_variable_is_binary/MTN-COST-CONFIG-1/", "./Y_variable_is_binary/MTN-COST-CONFIG-2/", "./Y_variable_is_binary/MTN-COST-CONFIG-3/"]
     for second_fold in ["Outputs_alpha_0.7/", "Outputs_alpha_0.8/", "Outputs_alpha_0.9/"]
-        #=    
+           
         nbr_opt_correction(first_fold*second_fold*"Items_5/all_instances_result_plant_Zkt_1_thread.xlsx", first_fold*second_fold*"Items_5/result_plant_Zkt_1_thread.xlsx")
         nbr_opt_correction(first_fold*second_fold*"Items_5/all_instances_result_plant_Zt_1_thread.xlsx", first_fold*second_fold*"Items_5/result_plant_Zt_1_thread.xlsx")
         
@@ -77,7 +77,7 @@ for first_fold in ["./Y_variable_is_binary/MTN-COST-CONFIG-1/", "./Y_variable_is
         
         nbr_opt_correction(first_fold*second_fold*"Items_100/all_instances_result_plant_Zkt_1_thread.xlsx", first_fold*second_fold*"Items_100/result_plant_Zkt_1_thread.xlsx")
         nbr_opt_correction(first_fold*second_fold*"Items_100/all_instances_result_plant_Zt_1_thread.xlsx", first_fold*second_fold*"Items_100/result_plant_Zt_1_thread.xlsx")
-        =#
+        
         list_fichiers_1 = [
             first_fold*second_fold*"Items_5/all_instances_result_plant_Zkt_1_thread.xlsx",
             first_fold*second_fold*"Items_20/all_instances_result_plant_Zkt_1_thread.xlsx",

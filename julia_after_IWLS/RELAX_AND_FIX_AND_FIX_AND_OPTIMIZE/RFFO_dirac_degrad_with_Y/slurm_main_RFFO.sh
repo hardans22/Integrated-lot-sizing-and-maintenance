@@ -2,7 +2,7 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=4G
 #SBATCH --time=48:00:00
-#SBATCH --array=1-1
+#SBATCH --array=1-54
 #SBATCH --output=arrayjob_%A_%a.out
 #SBATCH --partition=optimum
 
@@ -13,13 +13,13 @@
 # exécute le programme avec les bons arguments.
 
 i=1
-for model_type in PLANT_Zt
+for model_type in PLANT_Zt PLANT_Zkt
 do
-    for config in config2
+    for config in config1 config2 config3
     do
-        for gamma in 3
+        for gamma in 2 3 5
         do
-            for delta in 0.1
+            for delta in 0.1 0.3 0.5
             do
                 if [ $SLURM_ARRAY_TASK_ID -eq $i ]
                 then

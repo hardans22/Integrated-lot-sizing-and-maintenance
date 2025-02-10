@@ -113,7 +113,7 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
             println("rfStep = ", rfStep)
             println("foSize = ", foSize)
             println("foStep = ", foStep)
-            for version in 1:nbr_instance
+            for version in 6:6
                 
                 println("\t--------------------INSTANCE ", version, "------------------------\n")
                 write(Output_file, "\n\n\t--------------------INSTANCE "*string(version)*"------------------------")
@@ -142,7 +142,7 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
                 println("\tRELAX AND FIX ")
                 write(Output_file, "\n\tRELAX AND FIX")
             
-                rf_milp_limit = 300.0
+                rf_milp_limit = 180.0
                 rfmodel = buildM_Zt(instance_dict,"RF", rf_milp_limit, degrad_coef)
 
                 result_rf = RelaxAndFix_column(rfmodel, rfSize, rfStep, instance_dict)
@@ -157,8 +157,11 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
                 write(Output_file, "\n\t\tIterations = "*string(iterations))
 
                 rf_obj = round(result_rf["obj"], digits = 2)
+                rf_gap = round((rf_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
     
                 println("\t\tObjectif = ", rf_obj)
+                println("\t\tRF_Gap = ", rf_gap)
+                println("\t\tRF_Time = ", time_rf)
                 write(Output_file, "\n\t\tObjectif = "*string(rf_obj))
             
                 push!(rfObjectifs, rf_obj)
@@ -167,7 +170,7 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
                 println("\tFIX AND OPTIMIZE ")
                 write(Output_file, "\n\tFIX AND OPTIMIZE")
                 
-                fo_milp_limit = 600.0
+                fo_milp_limit = 300.0
                 fomodel = buildM_Zt(instance_dict,"FO", fo_milp_limit, degrad_coef)
                 
                 result_fo = FixAndOptimize_column(fomodel, sy, sz, foSize, foStep, instance_dict)
@@ -181,14 +184,15 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
                 write(Output_file, "\n\t\tIterations = "*string(iterations))
 
                 fo_obj = round(result_fo["obj"], digits  = 2)
+                fo_gap = round((fo_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
                 
                 println("\t\tObjectif = ", fo_obj)
+                println("\t\tFO_Gap = ", fo_gap)
+                println("\t\tFO_Time = ", time_fo)
                 write(Output_file, "\n\t\tObjectif = "*string(fo_obj))
 
                 push!(foObjectifs, fo_obj)
                 push!(fo_times, time_fo)     
-                rf_gap = round((rf_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
-                fo_gap = round((fo_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
                 push!(rf_gap_value, rf_gap)
                 push!(fo_gap_value, fo_gap)
 
