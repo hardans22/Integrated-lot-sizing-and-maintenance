@@ -12,10 +12,10 @@ function remove_file(file_path)
     end
 end
 
-for first_fold in ["./RFFO_expo_degrad/", "./RFFO_expo_degrad_with_Y/"]
+for first_fold in ["./RFFO_linear_degrad/", "./RFFO_linear_degrad_with_Y/"]
     milp_fold = "MILP_RESULTS/" 
     for second_fold in ["MTN-COST-CONFIG-1/", "MTN-COST-CONFIG-2/", "MTN-COST-CONFIG-3/"]
-        for third_fold in ["Outputs_alpha_0.7/", "Outputs_alpha_0.8/", "Outputs_alpha_0.9/"]
+        for third_fold in ["Outputs_beta_0.05/", "Outputs_beta_0.10/", "Outputs_beta_0.15/"]
             milp_fp_Zt = first_fold*milp_fold*second_fold*third_fold*"all_instances_result_plant_Zt_1_thread.xlsx"
             milp_fp_Zkt = first_fold*milp_fold*second_fold*third_fold*"all_instances_result_plant_Zkt_1_thread.xlsx"
             
