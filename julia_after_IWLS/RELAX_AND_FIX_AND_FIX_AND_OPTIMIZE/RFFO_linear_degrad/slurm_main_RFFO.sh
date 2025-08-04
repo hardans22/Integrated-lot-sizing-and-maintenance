@@ -1,10 +1,10 @@
 #!/bin/bash
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=2G
-#SBATCH --time=00:15:00
+#SBATCH --time=24:00:00
 #SBATCH --array=1-18
 #SBATCH --output=arrayjob_%A_%a.out
-#SBATCH --partition=testing
+#SBATCH --partition=optimum
 
 # chacune des tâches doit être capable de déterminer qui elle
 # est en fonction de son indice dans le array slurm.

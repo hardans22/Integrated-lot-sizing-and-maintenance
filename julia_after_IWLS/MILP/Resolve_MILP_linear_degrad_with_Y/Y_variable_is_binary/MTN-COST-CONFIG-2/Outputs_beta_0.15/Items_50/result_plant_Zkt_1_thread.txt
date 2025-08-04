@@ -1,0 +1,95 @@
+MODEL PLANT Z_kT WITH 1 THREADS
+BETA = 0.15
+ INSTANCE CLASSIQUE
+ MAINTENANCE COST CONFIG 2 
+-------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
+p = 50
+t = 5
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Liste des objectifs de chaque instance : Any[154130.0, 138504.0, 141912.0, 147107.0, 143845.0, 123531.0, 143837.0, 128602.0, 132366.0, 143059.0]
+Moyenne des objectifs : 139689.3
+Liste des gaps de chaque instance : Any[0.0, 0.0078, 0.0065, 0.01, 0.0092, 0.0, 0.0096, 0.001, 0.0, 0.0095]
+Moyenne des gaps : 0.0054
+Liste des objective_bound de chaque instance: Any[154130.0, 138493.18, 141902.78, 147092.31, 143831.77, 123531.0, 143823.22, 128600.7, 132366.0, 143045.4]
+Moyenne des objective_bound : 139681.636
+Liste des nombres de noeuds explorés pour chaque instance : Any[1, 1, 1, 1, 1, 1, 1, 1, 1, 279]
+Moyenne du nombre de noeuds explorés : 28.8
+Liste des temps de résolution de chaque instance : Any[0.1941, 0.0319, 0.0927, 0.1074, 0.0659, 0.024, 0.0867, 0.0251, 0.0473, 0.3393]
+Moyenne des temps : 0.1014
+
+Pourcentage des coûts : 
+Maintenance : 29.0%
+Holding : 19.0%
+Setup : 52.0%
+TOTAL : 100.0%
+-------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
+p = 50
+t = 10
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Liste des objectifs de chaque instance : Any[255466.0, 240833.0, 240397.0, 267856.0, 235214.0, 249197.0, 251079.0, 241146.0, 261951.0, 255742.5]
+Moyenne des objectifs : 249888.15
+Liste des gaps de chaque instance : Any[0.0099, 0.0098, 0.0099, 0.0093, 0.0096, 0.01, 0.0099, 0.0098, 0.0099, 0.01]
+Moyenne des gaps : 0.0098
+Liste des objective_bound de chaque instance: Any[255440.78, 240809.51, 240373.2, 267831.07, 235191.41, 249172.09, 251054.12, 241122.28, 261924.94, 255716.93]
+Moyenne des objective_bound : 249863.633
+Liste des nombres de noeuds explorés pour chaque instance : Any[2634, 1073, 1629, 1306, 70, 24544, 1088, 211, 4936, 75158]
+Moyenne du nombre de noeuds explorés : 11264.9
+Liste des temps de résolution de chaque instance : Any[7.7147, 3.6375, 4.9849, 3.9679, 1.0437, 81.7676, 3.6893, 2.103, 17.9408, 326.4434]
+Moyenne des temps : 45.3293
+
+Pourcentage des coûts : 
+Maintenance : 26.0%
+Holding : 25.0%
+Setup : 49.0%
+TOTAL : 100.0%
+-------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
+p = 50
+t = 25
+Nombre de maintenance : 4.0
+Nombre de maintenance : 5.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 4.0
+Liste des objectifs de chaque instance : Any[576785.5, 604641.0, 599260.0, 587337.0, 565399.5, 578064.0, 565327.0, 564445.0, 594371.0, 592116.0]
+Moyenne des objectifs : 582774.6
+Liste des gaps de chaque instance : Any[0.0811, 0.0395, 0.0783, 0.0126, 0.01, 0.01, 0.01, 0.1564, 0.0129, 0.0164]
+Moyenne des gaps : 0.0427
+Liste des objective_bound de chaque instance: Any[576317.74, 604402.25, 598790.93, 587263.07, 565342.96, 578006.19, 565270.47, 563562.07, 594294.61, 592018.75]
+Moyenne des objective_bound : 582526.904
+Liste des nombres de noeuds explorés pour chaque instance : Any[202329, 169141, 184201, 214873, 176310, 269102, 211263, 156118, 185712, 292226]
+Moyenne du nombre de noeuds explorés : 206127.5
+Liste des temps de résolution de chaque instance : Any[7200.009, 7200.008, 7200.0099, 7200.0077, 2665.4847, 4942.8816, 4002.0238, 7200.0096, 7200.0088, 7200.0074]
+Moyenne des temps : 6201.0451
+
+Pourcentage des coûts : 
+Maintenance : 22.0%
+Holding : 31.0%
+Setup : 47.0%
+TOTAL : 100.0%
+
+
+Dictionnaire de toutes les valeurs objectives 
+Dict{Any, Any}("50_25" => Any[576785.5, 604641.0, 599260.0, 587337.0, 565399.5, 578064.0, 565327.0, 564445.0, 594371.0, 592116.0], "50_10" => Any[255466.0, 240833.0, 240397.0, 267856.0, 235214.0, 249197.0, 251079.0, 241146.0, 261951.0, 255742.5], "50_5" => Any[154130.0, 138504.0, 141912.0, 147107.0, 143845.0, 123531.0, 143837.0, 128602.0, 132366.0, 143059.0])

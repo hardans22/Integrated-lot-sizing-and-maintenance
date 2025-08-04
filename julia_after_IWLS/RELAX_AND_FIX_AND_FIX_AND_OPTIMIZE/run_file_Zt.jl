@@ -47,8 +47,8 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
             
     fo_all_step = Dict("5" => 1, "10" => 2, "25" => 4)
 
-    list_p = [100] 
-    list_t = [25]
+    list_p = [5, 20, 50, 100] 
+    list_t = [5, 10, 25]
     group_instances = []
     means_rf_obj = []
     means_rf_gap = []
@@ -113,7 +113,7 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
             println("rfStep = ", rfStep)
             println("foSize = ", foSize)
             println("foStep = ", foStep)
-            for version in 6:6
+            for version in 1:nbr_instance
                 
                 println("\t--------------------INSTANCE ", version, "------------------------\n")
                 write(Output_file, "\n\n\t--------------------INSTANCE "*string(version)*"------------------------")
@@ -157,11 +157,8 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
                 write(Output_file, "\n\t\tIterations = "*string(iterations))
 
                 rf_obj = round(result_rf["obj"], digits = 2)
-                rf_gap = round((rf_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
     
                 println("\t\tObjectif = ", rf_obj)
-                println("\t\tRF_Gap = ", rf_gap)
-                println("\t\tRF_Time = ", time_rf)
                 write(Output_file, "\n\t\tObjectif = "*string(rf_obj))
             
                 push!(rfObjectifs, rf_obj)
@@ -184,15 +181,14 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
                 write(Output_file, "\n\t\tIterations = "*string(iterations))
 
                 fo_obj = round(result_fo["obj"], digits  = 2)
-                fo_gap = round((fo_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
                 
                 println("\t\tObjectif = ", fo_obj)
-                println("\t\tFO_Gap = ", fo_gap)
-                println("\t\tFO_Time = ", time_fo)
                 write(Output_file, "\n\t\tObjectif = "*string(fo_obj))
 
                 push!(foObjectifs, fo_obj)
                 push!(fo_times, time_fo)     
+                rf_gap = round((rf_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
+                fo_gap = round((fo_obj-milp_obj[version])/milp_obj[version]*100, digits = 2)
                 push!(rf_gap_value, rf_gap)
                 push!(fo_gap_value, fo_gap)
 
@@ -272,4 +268,4 @@ function running_Zt(buildM_Zt, Output_file, Outputs_folds, cost_config, degrad_c
         end        
     end     
 
-end
+    end

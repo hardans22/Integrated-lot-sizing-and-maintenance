@@ -1,10 +1,12 @@
 #!/bin/bash
 #SBATCH --cpus-per-task=1
-#SBATCH --mem=50G
+#SBATCH --mem=20G
 #SBATCH --time=48:00:00
 #SBATCH --array=1-108
 #SBATCH --output=arrayjob_%A_%a.out
 #SBATCH --partition=optimum
+##SBATCH --nodelist=optimum[04]
+
 
 # chacune des tâches doit être capable de déterminer qui elle
 # est en fonction de son indice dans le array slurm.
@@ -27,7 +29,7 @@ do
                 then
                     module load julia
                     module load gurobi
-                    /usr/bin/time -v julia /home/danhar/Documents/julia_after_IWLS/MIXED_INTEGER_LINEAR_PROGRAMS_VS_RFFO/Resolve_MILP_dirac_degrad/main_MILP.jl $compare_type $model_type $config $gamma $delta
+                    /usr/bin/time -v julia /home/danhar/Documents/julia_after_IWLS/MILP_VS_RFFO/Resolve_MILP_dirac_degrad/main_MILP.jl $compare_type $model_type $config $gamma $delta
                 fi
                 (( i = $i +1 ))
                 done

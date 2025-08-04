@@ -5,8 +5,6 @@ include("../get_rf_rffo_infos.jl")
 include("../run_file_Zt.jl")
 include("../run_file_Zkt.jl")
 
-
-
 option_instance = ""
 nbr_thread = 1
 silent = true
@@ -139,5 +137,4 @@ if model_type == "PLANT_Zt"
     running_Zt(model_mip_zt, cost_config, degrad_coef, Outputs_fold, Outputs_file, Time_dict, H_obj_dict)
 elseif model_type == "PLANT_Zkt"
     running_Zkt(model_mip_zkt, cost_config, degrad_coef, Outputs_fold, Outputs_file, Time_dict, H_obj_dict)
-    
 end

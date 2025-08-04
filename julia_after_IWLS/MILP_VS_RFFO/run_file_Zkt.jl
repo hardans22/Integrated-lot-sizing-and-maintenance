@@ -3,7 +3,7 @@ init  = pyimport("__init__")
 
 
 function running_Zkt(model_mip_zkt, cost_config, degrad_coef, Outputs_fold, Output_file, Time_dict, H_obj_dict)
-    list_p = [5, 20] # A MODIFIER AVANT DE LANCER DÉFINITIVEMENT
+    list_p = [5, 20, 50, 100] # A MODIFIER AVANT DE LANCER DÉFINITIVEMENT
     list_t = [5, 10, 25] # A MODIFIER AVANT DE LANCER DÉFINITIVEMENT
 
     group_instances = []

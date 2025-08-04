@@ -1,0 +1,96 @@
+MODEL PLANT Z_T WITH 1 THREADS
+GAMMA = 2
+DELTA = 0.5
+ INSTANCE CLASSIQUE
+MAINTENANCE COST CONFIG 1: (Coût de maintenance et de setup dans le même intervalle) 
+-------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
+p = 20
+t = 5
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Liste des objectifs de chaque instance : Any[41165.0, 40541.0, 38887.0, 39407.0, 37847.0, 39107.0, 40076.0, 40446.0, 40279.0, 39960.0]
+Moyenne des objectifs : 39771.5
+Liste des gaps de chaque instance : Any[0.0, 0.0, 0.0, 0.0054, 0.0, 0.0094, 0.0, 0.0078, 0.0, 0.0011]
+Moyenne des gaps : 0.0024
+Liste des objective_bound de chaque instance: Any[41165.0, 40541.0, 38887.0, 39404.87, 37847.0, 39103.31, 40076.0, 40442.84, 40279.0, 39959.54]
+Moyenne des objective_bound : 39770.556
+Liste des nombres de noeuds explorés pour chaque instance : Any[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+Moyenne du nombre de noeuds explorés : 1.0
+Liste des temps de résolution de chaque instance : Any[0.0276, 0.0049, 0.0135, 0.0135, 0.0102, 0.0123, 0.0123, 0.0079, 0.0121, 0.0206]
+Moyenne des temps : 0.0135
+
+Pourcentage des coûts : 
+Maintenance : 2.0%
+Holding : 26.0%
+Setup : 72.0%
+TOTAL : 100.0%
+-------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
+p = 20
+t = 10
+Nombre de maintenance : 2.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 1.0
+Nombre de maintenance : 2.0
+Liste des objectifs de chaque instance : Any[73038.0, 72679.0, 72073.0, 79790.0, 75766.0, 75662.0, 71694.0, 73772.0, 71820.0, 76656.0]
+Moyenne des objectifs : 74295.0
+Liste des gaps de chaque instance : Any[0.0072, 0.0093, 0.0047, 0.0, 0.0001, 0.0061, 0.008, 0.0072, 0.0015, 0.0084]
+Moyenne des gaps : 0.0052
+Liste des objective_bound de chaque instance: Any[73032.74, 72672.24, 72069.64, 79790.0, 75765.89, 75657.39, 71688.28, 73766.71, 71818.94, 76649.53]
+Moyenne des objective_bound : 74291.136
+Liste des nombres de noeuds explorés pour chaque instance : Any[107, 800, 225, 141, 104, 719, 1, 1, 1, 284]
+Moyenne du nombre de noeuds explorés : 238.3
+Liste des temps de résolution de chaque instance : Any[0.7261, 1.5598, 0.7024, 0.84, 0.7096, 1.3885, 0.4893, 0.1532, 0.1066, 1.0181]
+Moyenne des temps : 0.7694
+
+Pourcentage des coûts : 
+Maintenance : 1.0%
+Holding : 33.0%
+Setup : 65.0%
+TOTAL : 99.0%
+-------------------------------NOUVELLE TAILLE D'INSTANCES-------------------------
+p = 20
+t = 25
+Nombre de maintenance : 4.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 5.0
+Nombre de maintenance : 3.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 4.0
+Nombre de maintenance : 2.0
+Nombre de maintenance : 4.0
+Liste des objectifs de chaque instance : Any[186197.0, 171837.0, 173285.0, 178105.0, 176529.0, 177257.0, 184198.0, 179440.0, 175373.0, 181209.0]
+Moyenne des objectifs : 178343.0
+Liste des gaps de chaque instance : Any[0.0099, 0.0099, 0.01, 0.01, 0.01, 0.0097, 0.01, 0.0099, 0.0097, 0.0095]
+Moyenne des gaps : 0.0099
+Liste des objective_bound de chaque instance: Any[186178.49, 171819.91, 173267.75, 178087.24, 176511.4, 177239.72, 184179.62, 179422.15, 175356.0, 181191.8]
+Moyenne des objective_bound : 178325.408
+Liste des nombres de noeuds explorés pour chaque instance : Any[8953, 5663, 3613, 5553, 21773, 5903, 2211, 2172, 1178, 1469]
+Moyenne du nombre de noeuds explorés : 5848.8
+Liste des temps de résolution de chaque instance : Any[170.6783, 101.1004, 66.4656, 76.7023, 134.1055, 152.466, 41.8989, 62.4655, 23.2659, 36.8068]
+Moyenne des temps : 86.5955
+
+Pourcentage des coûts : 
+Maintenance : 1.0%
+Holding : 36.0%
+Setup : 63.0%
+TOTAL : 100.0%
+
+
+Dictionnaire de toutes les valeurs objectives 
+Dict{Any, Any}("20_5" => Any[41165.0, 40541.0, 38887.0, 39407.0, 37847.0, 39107.0, 40076.0, 40446.0, 40279.0, 39960.0], "20_10" => Any[73038.0, 72679.0, 72073.0, 79790.0, 75766.0, 75662.0, 71694.0, 73772.0, 71820.0, 76656.0], "20_25" => Any[186197.0, 171837.0, 173285.0, 178105.0, 176529.0, 177257.0, 184198.0, 179440.0, 175373.0, 181209.0])
